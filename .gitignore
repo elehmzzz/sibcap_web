@@ -1,0 +1,8 @@
+# Credenciales locales (se sube conexion.ejemplo.php)
+config2/conexion.php
+
+# Archivos del editor y del sistema
+.vscode/
+Thumbs.db
+.DS_Store
+*.log

@@ -1,0 +1,211 @@
+/*********** GENERAL ***********/
+body {
+    background-color: #E5EBE5;
+}
+
+/*********** ENCABEZADO ***********/
+.encabezado {
+    background-color: #205D61;
+}
+
+/*********** Botones Iniciar sesión y Regístrate ***********/
+.boton-claro {
+    color: #205D61;
+    border-radius: 10px;
+}
+/*********** COLORES DE TEXTO Y FONDOS ***********/
+.seccion-clara {
+    background-color: #F0F3ED;
+}
+
+.titulo {
+    color: #203B3A;
+}
+
+.texto-secundario {
+    color: #42625B;
+}
+
+/*********** CATÁLOGO RÁPIDO ***********/
+.marco-libros {
+    border: 2px solid #CBD8CC;
+    border-radius: 10px;
+}
+
+.portada {
+    height: 270px;
+    object-fit: cover;
+}
+
+/************** SERVICIOS **************/
+.tarjeta-servicio {
+    border: 2px solid #42625B;
+    border-radius: 10px;
+}
+/************ PIE DE PÁGINA ************/
+.pie {
+    background-color: #205D61;
+}
+/************ ACERCA DE ************/
+.tarjeta-acerca {
+    background-color: #F0F3ED;
+    border-top: 5px solid #205D61;
+    border-radius: 10px;
+}
+/************ LOGIN **************/
+.tarjeta-login {
+    background-color: #CBD8CC;
+    border-radius: 14px;
+}
+
+.campo-login {
+    background-color: #F0F3ED;
+    border-color: #90B4A3;
+    border-radius: 12px;
+    padding: 12px 16px;
+}
+
+.boton-verde {
+    background-color: #205D61;
+    color: white;
+    border-radius: 8px;
+}
+
+.boton-verde:hover {
+    background-color: #184A4D;
+    color: white;
+}
+
+.enlace-verde {
+    color: #205D61;
+    text-decoration: none;
+}
+
+/******* IMAGEN DEL LOGIN ********/
+.imagen-login {
+    max-width: 380px;
+}
+/************* VISUALIZAR CONTRASEÑA **************/
+.btn-ojo {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #6c757d;
+    padding: 0;
+}
+.btn-ojo:hover {
+    color: #000;
+}
+/********* PANEL ********/
+.panel-body {
+    background: #e3ebe5;
+    font-size: 17px;
+}
+.panel-topbar {
+    background: #1f5c5a;
+    height: 95px;
+    color: #fff;
+}
+.panel-logo {
+    height: 65px;
+}
+.panel-marca {
+    font-size: 28px;
+    font-weight: 700;
+}
+.panel-sistema {
+    font-size: 18px;
+}
+.panel-rol {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+.panel-usuario {
+    font-size: 15px;
+    opacity: 0.85;
+}
+.panel-sidebar {
+    background: #1f5c5a;
+    width: 250px;
+    min-height: calc(100vh - 95px);
+}
+.menu-item {
+    display: block;
+    color: #fff;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 16px;
+}
+.menu-item i {
+    margin-right: 10px;
+}
+.menu-item:hover,
+.menu-item.activo {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
+.panel-titulo {
+    color: #1f3d3c;
+    font-weight: 700;
+    font-size: 32px;
+}
+.panel-blanco {
+    background: #fff;
+    border-radius: 10px;
+    min-height: 300px;
+}
+/********* TARJETAS DE RESUMEN *********/
+.tarjeta-resumen {
+    background: #d6e8de;
+    border-radius: 10px;
+    padding: 14px 18px;
+}
+.tarjeta-resumen-titulo {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1f3d3c;
+}
+.tarjeta-resumen-numero {
+    font-size: 26px;
+    font-weight: 700;
+    color: #1f5c5a;
+    margin-top: 4px;
+}
+/********** REGISTRO **********/
+.registro-tarjeta {
+    background: #fff;
+    border-radius: 12px;
+    max-width: 960px;
+    margin: 0 auto;
+}
+.registro-seccion {
+    color: #1f5c5a;
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+.registro-grupo {
+    border: 1px solid #d5dfd9;
+    border-radius: 8px;
+    padding: 18px 20px;
+}
+.registro-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1f3d3c;
+}
+.registro-fecha {
+    max-width: 220px;
+}
+/*********** Marco de los libros del catálogo ********/
+.marco-catalogo {
+    background: #eef5f0;
+    border: 2px solid #659c87;
+    border-radius: 12px;
+}
