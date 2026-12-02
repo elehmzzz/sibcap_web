@@ -17,7 +17,7 @@ $contacto    = mysqli_fetch_assoc($resContacto);
             <div class="col-md-4">
                 <h3 class="fw-bold">Navegación</h3>
                 <a href="index.php" class="d-block fs-5 text-white text-decoration-none mb-2">Inicio</a>
-                <a href="index.php#catalogo" class="d-block fs-5 text-white text-decoration-none mb-2">Catálogo</a>
+                <a href="catalogo.php" class="d-block fs-5 text-white text-decoration-none mb-2">Catálogo</a>
                 <a href="acerca_de.php" class="d-block fs-5 text-white text-decoration-none">Acerca de</a>
             </div>
             <div class="col-md-4">
