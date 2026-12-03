@@ -1,15 +1,26 @@
 <?php
-// 1. Iniciar sesión y comprobar que esta pantalla pertenece al lector conectado.
+// 1. Iniciar sesión y comprobar la cuenta conectada.
 session_start();
 header('Cache-Control: no-store');
-$idLector = filter_var($_SESSION['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-if (!$idLector) {
+require_once __DIR__ . '/includes/verificar_clave_lector.php';
+$idCuenta = filter_var($_SESSION['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if (!$idCuenta) {
     header('Location: login.php');
     exit;
 }
-if (($_SESSION['rol'] ?? '') !== 'Lector') {
+// Elegir tabla y columna solo desde esta lista fija, nunca desde el formulario.
+$rolCuenta = $_SESSION['rol'] ?? '';
+if ($rolCuenta === 'Lector') {
+    $tablaCuenta = 'lector';
+    $columnaId = 'Id_Lector';
+    $tipoCuenta = 'lector';
+} elseif (in_array($rolCuenta, ['Empleado', 'Administrador'], true)) {
+    $tablaCuenta = 'bibliotecario';
+    $columnaId = 'Id_Bibliotecario';
+    $tipoCuenta = 'bibliotecario';
+} else {
     http_response_code(403);
-    exit('Esta pantalla corresponde a una cuenta de lector.');
+    exit('El tipo de cuenta no permite esta operación.');
 }
 
 $errores = [];
@@ -29,8 +40,8 @@ if (is_file(__DIR__ . '/config2/conexion.php')) {
         if (!isset($conexion) || !($conexion instanceof mysqli)) {
             throw new RuntimeException('La configuración debe crear $conexion con MySQLi.');
         }
-        $stmt = $conexion->prepare('SELECT Nombres, Estado FROM lector WHERE Id_Lector = ?');
-        $stmt->bind_param('i', $idLector);
+        $stmt = $conexion->prepare("SELECT Nombres, Estado FROM $tablaCuenta WHERE $columnaId = ?");
+        $stmt->bind_param('i', $idCuenta);
         $stmt->execute();
         $lector = $stmt->get_result()->fetch_assoc();
         $stmt->close();
@@ -62,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $nueva = is_string($_POST['nueva'] ?? null) ? $_POST['nueva'] : '';
         $confirmar = is_string($_POST['confirmar'] ?? null) ? $_POST['confirmar'] : '';
         if ($actual === '' || strlen($actual) > 255) $errores[] = 'Escribe tu contraseña actual.';
-        if (mb_strlen($nueva) < 8 || strlen($nueva) > 72) $errores[] = 'La nueva contraseña debe tener al menos 8 caracteres y un máximo de 72 bytes.';
+        if (preg_match_all('/./us', $nueva) < 8 || strlen($nueva) > 72) $errores[] = 'La nueva contraseña debe tener al menos 8 caracteres y un máximo de 72 bytes.';
         if ($nueva !== $confirmar) $errores[] = 'La confirmación no coincide con la nueva contraseña.';
         if ($actual !== '' && $actual === $nueva) $errores[] = 'La nueva contraseña debe ser distinta de la actual.';
 
@@ -71,8 +82,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $conexion->begin_transaction();
                 $transaccionActiva = true;
-                $stmt = $conexion->prepare('SELECT Contrasenia, Estado FROM lector WHERE Id_Lector = ? FOR UPDATE');
-                $stmt->bind_param('i', $idLector);
+                $stmt = $conexion->prepare("SELECT Contrasenia, Estado FROM $tablaCuenta WHERE $columnaId = ? FOR UPDATE");
+                $stmt->bind_param('i', $idCuenta);
                 $stmt->execute();
                 $cuenta = $stmt->get_result()->fetch_assoc();
                 $stmt->close();
@@ -81,19 +92,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $transaccionActiva = false;
                     http_response_code(403);
                     $errores[] = 'La cuenta ya no permite realizar esta operación.';
-                } elseif (!password_verify($actual, (string) $cuenta['Contrasenia'])) {
+                } elseif (!verificar_clave_lector($actual, (string) $cuenta['Contrasenia'])) {
                     $conexion->rollback();
                     $transaccionActiva = false;
                     $errores[] = 'La contraseña actual no es correcta.';
                 } else {
                     $hash = password_hash($nueva, PASSWORD_DEFAULT);
-                    $stmt = $conexion->prepare('UPDATE lector SET Contrasenia = ? WHERE Id_Lector = ?');
-                    $stmt->bind_param('si', $hash, $idLector);
+                    $stmt = $conexion->prepare("UPDATE $tablaCuenta SET Contrasenia = ? WHERE $columnaId = ?");
+                    $stmt->bind_param('si', $hash, $idCuenta);
                     $stmt->execute();
                     $stmt->close();
                     // Cerrar tokens anteriores de esta misma cuenta, sin tocar otras.
-                    $stmt = $conexion->prepare("DELETE FROM sesion WHERE Id_Usuario = ? AND Tipo_Usuario = 'lector'");
-                    $stmt->bind_param('i', $idLector);
+                    $stmt = $conexion->prepare('DELETE FROM sesion WHERE Id_Usuario = ? AND Tipo_Usuario = ?');
+                    $stmt->bind_param('is', $idCuenta, $tipoCuenta);
                     $stmt->execute();
                     $stmt->close();
                     $conexion->commit();

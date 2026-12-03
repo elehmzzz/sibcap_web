@@ -1,0 +1,9 @@
+<?php
+$titulo = 'Panel administrador';
+$seccion = 'panel';
+$rolesPermitidos = ['Administrador'];
+include __DIR__ . '/../includes/cuenta_diseno_header.php';
+?>
+<h1>Panel administrador</h1><div class="resumen"><article class="tarjeta-resumen"><h2 class="tarjeta-resumen-titulo">Lectores activos</h2><p class="tarjeta-resumen-numero mb-0">86</p></article><article class="tarjeta-resumen"><h2 class="tarjeta-resumen-titulo">Bibliotecarios activos</h2><p class="tarjeta-resumen-numero mb-0">7</p></article><article class="tarjeta-resumen"><h2 class="tarjeta-resumen-titulo">Libros registrados</h2><p class="tarjeta-resumen-numero mb-0">120</p></article></div><section class="caja"><h2 class="h5">Resumen del sistema</h2><dl class="datos"><div><dt>Préstamos vigentes</dt><dd>24</dd></div><div><dt>Préstamos vencidos</dt><dd>5</dd></div><div><dt>Ejemplares disponibles</dt><dd>173</dd></div><div><dt>Multas pendientes</dt><dd>$250.00 MXN</dd></div></dl><p class="small">Las pantallas de gestión de libros, ejemplares y usuarios pertenecen al trabajo de tus compañeros.</p></section>
+<div class="modal fade" id="confirmacion" tabindex="-1" aria-labelledby="titulo-modal" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title h4" id="titulo-modal">Confirmar cambios</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body"><p id="mensaje-modal">¿Quieres revisar la confirmación? En esta demostración no se guarda ningún dato.</p></div><div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn boton-verde" id="aceptar">Confirmar</button></div></div></div></div>
+<?php include __DIR__ . '/../includes/cuenta_diseno_footer.php'; ?>

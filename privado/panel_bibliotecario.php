@@ -1,0 +1,9 @@
+<?php
+$titulo = 'Panel bibliotecario';
+$seccion = 'panel';
+$rolesPermitidos = ['Empleado'];
+include __DIR__ . '/../includes/cuenta_diseno_header.php';
+?>
+<h1>Panel bibliotecario</h1><div class="resumen"><article class="tarjeta-resumen"><h2 class="tarjeta-resumen-titulo">Préstamos vigentes</h2><p class="tarjeta-resumen-numero mb-0">24</p></article><article class="tarjeta-resumen"><h2 class="tarjeta-resumen-titulo">Préstamos vencidos</h2><p class="tarjeta-resumen-numero mb-0">5</p></article><article class="tarjeta-resumen"><h2 class="tarjeta-resumen-titulo">Lectores activos</h2><p class="tarjeta-resumen-numero mb-0">86</p></article></div><section class="caja"><h2 class="h5">Actividad de la biblioteca</h2><p>Resumen visual de la operación diaria.</p><div class="table-responsive"><table class="table"><thead><tr><th>Actividad</th><th>Libro</th><th>Fecha</th></tr></thead><tbody><tr><td>Préstamo registrado</td><td>El Principito</td><td>03/12/2026</td></tr><tr><td>Devolución recibida</td><td>1984</td><td>03/12/2026</td></tr></tbody></table></div><p class="small">La gestión de préstamos corresponde a las pantallas del equipo; aquí solo se presenta el resumen.</p></section>
+<div class="modal fade" id="confirmacion" tabindex="-1" aria-labelledby="titulo-modal" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title h4" id="titulo-modal">Confirmar cambios</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body"><p id="mensaje-modal">¿Quieres revisar la confirmación? En esta demostración no se guarda ningún dato.</p></div><div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn boton-verde" id="aceptar">Confirmar</button></div></div></div></div>
+<?php include __DIR__ . '/../includes/cuenta_diseno_footer.php'; ?>

@@ -1,0 +1,9 @@
+<?php
+$titulo = 'Editar información personal';
+$seccion = 'perfil';
+$rolesPermitidos = ['Lector'];
+include __DIR__ . '/../includes/cuenta_diseno_header.php';
+?>
+<a class="volver-vista" href="opciones_cuenta.php"><span aria-hidden="true">←</span> Volver a Opciones de cuenta</a><h1>Editar información personal</h1><p>Actualiza los datos de contacto y acceso de tu cuenta.</p><form class="caja" data-demo-form><div class="campos"><div><label class="form-label fw-bold" for="usuario">Usuario</label><div class="input-group"><input class="form-control" id="usuario" name="usuario" type="text" value="valeria.lopez" required ></div></div><div><label class="form-label fw-bold" for="correo">Correo electrónico</label><div class="input-group"><input class="form-control" id="correo" name="correo" type="email" value="valeria@ejemplo.mx" required ></div></div><div><label class="form-label fw-bold" for="telefono">Teléfono</label><div class="input-group"><input class="form-control" id="telefono" name="telefono" type="tel" value="7710000000" required ></div></div></div><div class="acciones"><button class="btn boton-verde" type="submit">Guardar cambios</button></div></form>
+<div class="modal fade" id="confirmacion" tabindex="-1" aria-labelledby="titulo-modal" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title h4" id="titulo-modal">Confirmar cambios</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body"><p id="mensaje-modal">¿Quieres revisar la confirmación? En esta demostración no se guarda ningún dato.</p></div><div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn boton-verde" id="aceptar">Confirmar</button></div></div></div></div>
+<?php include __DIR__ . '/../includes/cuenta_diseno_footer.php'; ?>
