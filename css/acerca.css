@@ -57,3 +57,75 @@
     padding: 4px 12px;
     border-radius: 999px;
 }
+
+/* ===== ¿Cómo funciona? ===== */
+.lista-pasos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.tarjeta-paso {
+    background: #fff;
+    border: 1px solid #CBD8CC;
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+}
+.numero-paso {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #205D61;
+    color: #fff;
+    font-weight: 700;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.tarjeta-paso h3 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #203B3A;
+}
+.tarjeta-paso p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #42625B;
+}
+
+.tarjeta-estado {
+    height: 100%;
+    background: #fff;
+    border: 1px solid #CBD8CC;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.tarjeta-estado p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #42625B;
+}
+.etiqueta-estado {
+    align-self: flex-start;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+}
+.estado-activo   { background: #205D61; color: #fff; }
+.estado-devuelto { background: #E5EBE5; color: #203B3A; }
+.estado-multa    { background: #F6E3D5; color: #7A3E1C; }
+.estado-pagada   { background: #DCE9E0; color: #203B3A; }

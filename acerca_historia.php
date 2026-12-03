@@ -54,20 +54,13 @@ session_start();
         <div class="container contenedor-angosto">
 
             <!-- FOTO -->
-            <!-- Cuando tengas la foto, borra este div y descomenta la línea <img> de abajo -->
-            <div class="historia-foto d-flex flex-column align-items-center justify-content-center gap-2 mb-5">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#205D61" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>
-                </svg>
-                <span class="texto-secundario small">[Foto de la biblioteca o del cuaderno de registros]</span>
-            </div>
-            <!-- <img src="img/historia.jpg" alt="Cuaderno de registros de la biblioteca" class="historia-foto-real mb-5"> -->
+
+            <img src="img/imgen-biblio-huejutla.webp" alt="Cuaderno de registros de la biblioteca" class="historia-foto-real mb-5">
 
             <!-- LÍNEA DEL TIEMPO -->
             <div class="d-flex flex-column gap-3 mb-5">
 
                 <article class="tarjeta-info p-4">
-                    <span class="etiqueta-historia d-inline-block mb-2">[Antes]</span>
                     <h3 class="h4 fw-bold titulo">El registro en cuaderno</h3>
                     <p class="fs-5 texto-secundario mb-0">
                         El lector elegía el libro y el bibliotecario anotaba en una libreta los datos del lector y del ejemplar.
@@ -76,7 +69,6 @@ session_start();
                 </article>
 
                 <article class="tarjeta-info p-4">
-                    <span class="etiqueta-historia d-inline-block mb-2">[Ahora]</span>
                     <h3 class="h4 fw-bold titulo">Aparece el problema</h3>
                     <p class="fs-5 texto-secundario mb-0">
                         Con el registro manual era difícil saber qué libros estaban disponibles, cuáles se habían prestado y quién los tenía.
@@ -85,7 +77,6 @@ session_start();
                 </article>
 
                 <article class="tarjeta-info p-4">
-                    <span class="etiqueta-historia d-inline-block mb-2">[Futuro]</span>
                     <h3 class="h4 fw-bold titulo">Nace SIBCAP</h3>
                     <p class="fs-5 texto-secundario mb-0">
                         Se diseña un sistema web para llevar el control de libros, lectores, préstamos, devoluciones y multas
@@ -94,7 +85,6 @@ session_start();
                 </article>
 
                 <article class="tarjeta-info p-4">
-                    <span class="etiqueta-historia d-inline-block mb-2">Hoy</span>
                     <h3 class="h4 fw-bold titulo">La biblioteca en línea</h3>
                     <p class="fs-5 texto-secundario mb-0">
                         Los lectores consultan el catálogo y sus préstamos desde la página, y el bibliotecario registra

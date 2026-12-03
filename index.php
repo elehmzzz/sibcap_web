@@ -29,7 +29,7 @@ $resLibros = mysqli_query($conexion, $sqlLibros);
 <body>
 
     <!-- ENCABEZADO -->
-    <?php include __DIR__ . '/includes/header.php'; ?>
+    <?php include __DIR__ . '../includes/header.php'; ?>
 
 
     <!-- CONTENIDO PRINCIPAL -->
@@ -106,7 +106,7 @@ $resLibros = mysqli_query($conexion, $sqlLibros);
     </main>
 
     <!-- PIE DE PÁGINA -->
-    <?php include __DIR__ . '/includes/footer.php'; ?>
+    <?php include __DIR__ . '../includes/footer.php'; ?>
 
     <!-- Bootstrap JS ONLINE -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
