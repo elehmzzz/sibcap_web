@@ -1,0 +1,89 @@
+<?php
+session_start();
+
+// Candado: solo Administrador
+if (!isset($_SESSION['rol'])) {
+    header('Location: ../login.php');
+    exit;
+}
+if ($_SESSION['rol'] !== 'Administrador') {
+    header('Location: panel.php');
+    exit;
+}
+
+require_once __DIR__ . '/../config2/conexion.php';
+require_once __DIR__ . '/../includes/gestion_funciones.php';
+
+$buscar  = trim($_GET['buscar'] ?? '');
+$idLibro = (int) ($_GET['libro'] ?? 0);     // 0 = todos los libros
+
+$hayBusqueda = ($buscar !== '') ? 1 : 0;
+$patron = "%$buscar%";
+
+// Libros que tienen al menos un ejemplar, con su conteo
+$sql = "SELECT l.Id_Libro, l.Titulo,
+               COUNT(e.Id_Ejemplar) AS Registrados,
+               SUM(e.Id_Estado = 1) AS Disponibles
+        FROM libro l
+        JOIN ejemplar e ON e.Id_Libro = l.Id_Libro
+        WHERE (? = 0 OR l.Id_Libro = ?)
+          AND (? = 0 OR l.Titulo LIKE ? OR l.ISBN LIKE ?)
+        GROUP BY l.Id_Libro, l.Titulo
+        ORDER BY l.Titulo";
+$stmt = mysqli_prepare($conexion, $sql);
+mysqli_stmt_bind_param($stmt, "iiiss", $idLibro, $idLibro, $hayBusqueda, $patron, $patron);
+mysqli_stmt_execute($stmt);
+$libros = mysqli_stmt_get_result($stmt);
+
+// Desplegable de libros
+$listaLibros = mysqli_query($conexion, "SELECT Id_Libro, Titulo FROM libro ORDER BY Titulo");
+
+$titulo  = 'Ejemplares de biblioteca';
+$seccion = 'gestion';
+include __DIR__ . '/../includes/panel_header.php';
+?>
+<link href="../css/gestion.css" rel="stylesheet">
+
+<div class="gs">
+    <h1 class="gs-titulo">Ejemplares de biblioteca</h1>
+    <p class="gs-texto">Consulta las copias físicas de cada libro.</p>
+
+    <form method="GET" action="ejemplares.php" class="gs-filtros">
+        <input type="search" name="buscar" class="gs-campo gs-buscar" placeholder="Buscar título o ISBN"
+               value="<?= e($buscar) ?>" aria-label="Buscar título o ISBN">
+        <select name="libro" class="gs-campo gs-desplegable gs-select-centro" data-auto aria-label="Libro">
+            <option value="0">Todos los libros</option>
+            <?php while ($op = mysqli_fetch_assoc($listaLibros)): ?>
+                <option value="<?= $op['Id_Libro'] ?>" <?= $idLibro === (int) $op['Id_Libro'] ? 'selected' : '' ?>><?= e($op['Titulo']) ?></option>
+            <?php endwhile; ?>
+        </select>
+        <a href="ejemplar_registrar.php" class="gs-btn gs-btn-ancho">+ Registrar ejemplar</a>
+    </form>
+
+    <h2 class="gs-seccion">Libros con ejemplares</h2>
+
+    <div class="gs-tabla">
+        <table>
+            <thead>
+                <tr><th style="width:36%">Libro</th><th style="width:24%">Ejemplares registrados</th><th style="width:21%">Disponibilidad</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+                <?php if (mysqli_num_rows($libros) > 0): ?>
+                    <?php while ($l = mysqli_fetch_assoc($libros)): ?>
+                        <tr>
+                            <td class="gs-fuerte"><?= e($l['Titulo']) ?></td>
+                            <td><?= $l['Registrados'] ?> <?= $l['Registrados'] == 1 ? 'ejemplar registrado' : 'ejemplares registrados' ?></td>
+                            <td><?= (int) $l['Disponibles'] ?> <?= $l['Disponibles'] == 1 ? 'disponible' : 'disponibles' ?></td>
+                            <td><a href="ejemplares_libro.php?id=<?= $l['Id_Libro'] ?>" class="gs-btn">Ver ejemplares &rarr;</a></td>
+                        </tr>
+                    <?php endwhile; ?>
+                <?php else: ?>
+                    <tr><td colspan="4" class="gs-vacio">No hay libros con ejemplares que coincidan.</td></tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="../js/gestion.js"></script>
+<?php include __DIR__ . '/../includes/panel_footer.php'; ?>
