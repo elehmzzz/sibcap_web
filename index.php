@@ -20,7 +20,7 @@ $resLibros = mysqli_query($conexion, $sqlLibros);
     <!-- Bootstrap ONLINE -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap OFFLINE -->
-    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <!-- <link href="css/bootstrap.min.css" rel="stylesheet"> -->
 
     <!-- Nuestros estilos -->
     <link href="css/estilos.css" rel="stylesheet">

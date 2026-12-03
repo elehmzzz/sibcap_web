@@ -1,5 +1,4 @@
 <?php
-
 session_start();
 
 require_once __DIR__ . '/config2/conexion.php';
@@ -11,12 +10,14 @@ $sql = "SELECT Titulo, Descripcion, Icono
         ORDER BY Orden";
 $resFunciones = mysqli_query($conexion, $sql);
 
-if (!$resFunciones) {
-    die('Error en la consulta: ' . mysqli_error($conexion));
+// Guardar las filas en un arreglo (si la consulta falla, queda vacío)
+$funciones = [];
+if ($resFunciones) {
+    while ($fila = mysqli_fetch_assoc($resFunciones)) {
+        $funciones[] = $fila;
+    }
 }
-
 ?>
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -26,8 +27,8 @@ if (!$resFunciones) {
 
     <!-- Bootstrap ONLINE -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap OFFLINE -->
-    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap OFFLINE (quita el comentario si no tienes internet) -->
+    <!-- <link href="css/bootstrap.min.css" rel="stylesheet"> -->
 
     <!-- Nuestros estilos -->
     <link href="css/estilos.css" rel="stylesheet">
@@ -76,9 +77,9 @@ if (!$resFunciones) {
             <section class="mb-5">
                 <h2 class="fw-bold titulo mb-3">¿Qué hace SIBCAP?</h2>
 
-                <?php if (mysqli_num_rows($resFunciones) > 0): ?>
+                <?php if (!empty($funciones)): ?>
                     <div class="row g-3">
-                        <?php while ($funcion = mysqli_fetch_assoc($resFunciones)): ?>
+                        <?php foreach ($funciones as $funcion): ?>
                             <div class="col-md-6 col-lg-4">
                                 <div class="tarjeta-info h-100 p-4">
                                     <div class="acerca-icono mb-3">
@@ -88,7 +89,7 @@ if (!$resFunciones) {
                                     <p class="texto-secundario mb-0"><?= htmlspecialchars($funcion['Descripcion']) ?></p>
                                 </div>
                             </div>
-                        <?php endwhile; ?>
+                        <?php endforeach; ?>
                     </div>
                 <?php else: ?>
                     <p class="texto-secundario"><em>Por ahora no hay información disponible.</em></p>

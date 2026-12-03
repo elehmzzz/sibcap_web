@@ -209,3 +209,126 @@
     line-height: 1.7;
     color: #42625B;
 }
+
+/************** Reglas de préstamo ***************/
+.tarjeta-regla {
+    height: 100%;
+    background: #fff;
+    border: 1px solid #CBD8CC;
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.encabezado-regla {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #203B3A;
+}
+.icono-regla {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #E5EBE5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.valor-regla {
+    font-size: 34px;
+    font-weight: 700;
+    color: #205D61;
+}
+.tarjeta-regla p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #42625B;
+}
+
+.tarjeta-calculo {
+    background: #fff;
+    border: 1px solid #CBD8CC;
+    border-radius: 12px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.formula-multa {
+    background: #F0F3ED;
+    border-radius: 10px;
+    padding: 18px 20px;
+    font-size: 18px;
+    line-height: 1.7;
+    color: #203B3A;
+}
+.tarjeta-calculo p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.7;
+    color: #42625B;
+}
+.tarjeta-calculo p strong {
+    color: #203B3A;
+}
+
+.tarjeta-pago {
+    background: #fff;
+    border: 1px solid #CBD8CC;
+    border-radius: 12px;
+    padding: 24px;
+}
+.tarjeta-pago h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #203B3A;
+}
+.tarjeta-pago p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #42625B;
+}
+
+/************ COMUNES DE LAS SUBPÁGINAS ************/
+.titulo-subpagina {
+    color: #203B3A;
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    margin-bottom: .5rem;
+}
+.intro-subpagina {
+    color: #42625B;
+    font-size: 1.25rem;
+    line-height: 1.6;
+    max-width: 720px;
+    margin: 0;
+}
+.titulo-seccion-acerca {
+    color: #203B3A;
+    font-weight: 700;
+    font-size: 1.75rem;
+}
+.texto-acerca {
+    color: #42625B;
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+.btn-volver-acerca {
+    color: #205D61;
+    border: 1px solid #205D61;
+    border-radius: 10px;
+    background-color: transparent;
+    font-weight: 600;
+}
+.btn-volver-acerca:hover {
+    background-color: #205D61;
+    color: #fff;
+}

@@ -1,5 +1,4 @@
 <?php
-
 session_start();
 
 require_once __DIR__ . '/config2/conexion.php';
@@ -11,22 +10,18 @@ $sql = "SELECT Id_Acerca, Titulo, Resumen, Icono, Enlace
         ORDER BY Orden";
 $resultado = mysqli_query($conexion, $sql);
 
-if (!$resultado) {
-    die('Error en la consulta: ' . mysqli_error($conexion));
-}
-
-// Guardar todas las filas en un arreglo
+// Guardar todas las filas en un arreglo (si la consulta falla, queda vacío)
 $temas = [];
-while ($fila = mysqli_fetch_assoc($resultado)) {
-    $temas[] = $fila;
+if ($resultado) {
+    while ($fila = mysqli_fetch_assoc($resultado)) {
+        $temas[] = $fila;
+    }
 }
 
-// Los 2 primeros son las tarjetas grandes, el resto las normales
+// El primero es la tarjeta grande, el resto las normales
 $destacado = $temas[0] ?? null;
 $demas     = array_slice($temas, 1);
-
 ?>
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -36,8 +31,8 @@ $demas     = array_slice($temas, 1);
 
     <!-- Bootstrap ONLINE -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap OFFLINE -->
-    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap OFFLINE (quita el comentario si no tienes internet) -->
+    <!-- <link href="css/bootstrap.min.css" rel="stylesheet"> -->
 
     <!-- Nuestros estilos -->
     <link href="css/estilos.css" rel="stylesheet">
@@ -88,7 +83,7 @@ $demas     = array_slice($temas, 1);
                     </div>
                 </div>
 
-                <!-- Las 4 tarjetas blancas -->
+                <!-- Las demás tarjetas blancas -->
                 <div class="col-lg-7">
                     <div class="row g-4 h-100">
                         <?php foreach ($demas as $tema): ?>

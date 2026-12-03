@@ -1,9 +1,6 @@
 <?php
-
 session_start();
-
 ?>
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -13,8 +10,8 @@ session_start();
 
     <!-- Bootstrap ONLINE -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap OFFLINE -->
-    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap OFFLINE (quita el comentario si no tienes internet) -->
+    <!-- <link href="css/bootstrap.min.css" rel="stylesheet"> -->
 
     <!-- Nuestros estilos -->
     <link href="css/estilos.css" rel="stylesheet">
@@ -54,14 +51,13 @@ session_start();
         <div class="container contenedor-angosto">
 
             <!-- FOTO -->
-
             <img src="img/imgen-biblio-huejutla.webp" alt="Cuaderno de registros de la biblioteca" class="historia-foto-real mb-5">
 
             <!-- LÍNEA DEL TIEMPO -->
             <div class="d-flex flex-column gap-3 mb-5">
 
                 <article class="tarjeta-info p-4">
-                    <h3 class="h4 fw-bold titulo">El registro en cuaderno</h3>
+                    <h2 class="h4 fw-bold titulo">El registro en cuaderno</h2>
                     <p class="fs-5 texto-secundario mb-0">
                         El lector elegía el libro y el bibliotecario anotaba en una libreta los datos del lector y del ejemplar.
                         Cuando el libro regresaba, se marcaba a mano como entregado en la misma libreta.
@@ -69,7 +65,7 @@ session_start();
                 </article>
 
                 <article class="tarjeta-info p-4">
-                    <h3 class="h4 fw-bold titulo">Aparece el problema</h3>
+                    <h2 class="h4 fw-bold titulo">Aparece el problema</h2>
                     <p class="fs-5 texto-secundario mb-0">
                         Con el registro manual era difícil saber qué libros estaban disponibles, cuáles se habían prestado y quién los tenía.
                         Esto provocaba extravío de ejemplares, retrasos en las devoluciones y pérdida de información.
@@ -77,7 +73,7 @@ session_start();
                 </article>
 
                 <article class="tarjeta-info p-4">
-                    <h3 class="h4 fw-bold titulo">Nace SIBCAP</h3>
+                    <h2 class="h4 fw-bold titulo">Nace SIBCAP</h2>
                     <p class="fs-5 texto-secundario mb-0">
                         Se diseña un sistema web para llevar el control de libros, lectores, préstamos, devoluciones y multas
                         en una sola base de datos, y así sustituir el cuaderno.
@@ -85,7 +81,7 @@ session_start();
                 </article>
 
                 <article class="tarjeta-info p-4">
-                    <h3 class="h4 fw-bold titulo">La biblioteca en línea</h3>
+                    <h2 class="h4 fw-bold titulo">La biblioteca en línea</h2>
                     <p class="fs-5 texto-secundario mb-0">
                         Los lectores consultan el catálogo y sus préstamos desde la página, y el bibliotecario registra
                         cada movimiento en el sistema.

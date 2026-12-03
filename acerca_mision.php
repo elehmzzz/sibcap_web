@@ -1,4 +1,6 @@
 <?php
+session_start();
+
 // Los valores van en un arreglo para no repetir el HTML de cada renglón
 $valores = [
     ['titulo' => 'Responsabilidad',
@@ -12,37 +14,31 @@ $valores = [
     ['titulo' => 'Acceso para todos',
      'texto'  => 'Que cualquier persona pueda consultar el catálogo y que los lectores registrados puedan pedir libros en igualdad de condiciones.'],
 ];
-
-
 ?>
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIBCAP</title>
+    <title>Misión, visión y valores | SIBCAP</title>
 
     <!-- Bootstrap ONLINE -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap OFFLINE -->
-    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap OFFLINE (quita el comentario si no tienes internet) -->
+    <!-- <link href="css/bootstrap.min.css" rel="stylesheet"> -->
 
     <!-- Nuestros estilos -->
     <link href="css/estilos.css" rel="stylesheet">
     <link href="css/acerca.css" rel="stylesheet">
-
-
 </head>
 <body>
 
-    <!-- encabezado  -->
+    <!-- ENCABEZADO -->
     <?php include __DIR__ . '/includes/header.php'; ?>
-
 
     <!-- Encabezado de la subpágina -->
     <section class="seccion-clara py-5">
-        <div class="container" style="max-width: 960px;">
+        <div class="container contenedor-angosto">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="index.php">Inicio</a></li>
@@ -55,7 +51,8 @@ $valores = [
         </div>
     </section>
 
-    <div class="container py-5" style="max-width: 960px;">
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="container contenedor-angosto py-5">
         <!-- Misión y visión -->
         <section class="d-flex flex-column gap-3 mb-5">
             <article class="tarjeta-mv tarjeta-mision">
@@ -100,7 +97,14 @@ $valores = [
         </section>
 
         <a href="acerca_de.php" class="btn btn-volver-acerca">← Volver a Acerca de</a>
-    </div>
-</main>
+    </main>
 
-<?php include __DIR__ . '/includes/footer.php'; ?>
+    <!-- PIE DE PÁGINA -->
+    <?php include __DIR__ . '/includes/footer.php'; ?>
+
+    <!-- Bootstrap JS ONLINE -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Bootstrap JS OFFLINE (quita el comentario si no tienes internet) -->
+    <!-- <script src="js/bootstrap.bundle.min.js"></script> -->
+</body>
+</html>

@@ -1,8 +1,10 @@
 <?php
+session_start();
+
 // Los pasos y los estados van en arreglos para no repetir el HTML de cada tarjeta
 $pasos = [
     ['titulo' => 'Regístrate como lector',
-     'texto'  => 'Crea tu cuenta con tu matrícula para que la biblioteca te identifique.'],
+     'texto'  => 'Crea tu cuenta con tus datos para que la biblioteca te identifique.'],
     ['titulo' => 'Ingresa con tu cuenta',
      'texto'  => 'Inicia sesión con tu usuario y tu contraseña.'],
     ['titulo' => 'Elige un libro para pedir prestado',
@@ -19,35 +21,31 @@ $estados = [
     ['clase' => 'estado-multa',    'nombre' => 'Con multa',    'texto' => 'Lo entregaste tarde y tienes una multa pendiente.'],
     ['clase' => 'estado-pagada',   'nombre' => 'Multa pagada', 'texto' => 'Ya pagaste la multa en la biblioteca.'],
 ];
-
-
 ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIBCAP</title>
+    <title>¿Cómo funciona? | SIBCAP</title>
 
     <!-- Bootstrap ONLINE -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap OFFLINE -->
-    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap OFFLINE (quita el comentario si no tienes internet) -->
+    <!-- <link href="css/bootstrap.min.css" rel="stylesheet"> -->
 
     <!-- Nuestros estilos -->
     <link href="css/estilos.css" rel="stylesheet">
     <link href="css/acerca.css" rel="stylesheet">
-
-
 </head>
 <body>
-    
-    <!--se llama en header.php -->
-    <?php include __DIR__ . '../includes/header.php'; ?>
+
+    <!-- ENCABEZADO -->
+    <?php include __DIR__ . '/includes/header.php'; ?>
 
     <!-- Encabezado de la subpágina -->
     <section class="seccion-clara py-5">
-        <div class="container" style="max-width: 960px;">
+        <div class="container contenedor-angosto">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="index.php">Inicio</a></li>
@@ -60,7 +58,8 @@ $estados = [
         </div>
     </section>
 
-    <div class="container py-5" style="max-width: 960px;">
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="container contenedor-angosto py-5">
         <!-- Paso a paso -->
         <section class="mb-5">
             <h2 class="titulo-seccion-acerca mb-3">Paso a paso</h2>
@@ -94,7 +93,14 @@ $estados = [
         </section>
 
         <a href="acerca_de.php" class="btn btn-volver-acerca">← Volver a Acerca de</a>
-    </div>
+    </main>
 
-    <!-- pie de pagina ->
-    <?php include __DIR__ . '../includes/footer.php'; ?>
+    <!-- PIE DE PÁGINA -->
+    <?php include __DIR__ . '/includes/footer.php'; ?>
+
+    <!-- Bootstrap JS ONLINE -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Bootstrap JS OFFLINE (quita el comentario si no tienes internet) -->
+    <!-- <script src="js/bootstrap.bundle.min.js"></script> -->
+</body>
+</html>
