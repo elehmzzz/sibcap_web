@@ -15,6 +15,10 @@ if ($rol !== 'Lector') {
 }
 ?>
 
+<?php if (isset($_GET['acceso']) && $_GET['acceso'] === 'denegado'): ?>
+    <div class="alert alert-warning py-2">No puedes ingresar a esa sección porque es solo para el bibliotecario.</div>
+<?php endif; ?>
+
 <?php if ($rol === 'Lector'): ?>
     <h1 class="panel-titulo">Mi panel</h1>
     <p class="text-secondary">Hola, <?= htmlspecialchars($nombre) ?>. Consulta el catálogo y tus préstamos.</p>
