@@ -14,24 +14,23 @@ if ($_SESSION['rol'] !== 'Empleado' && $_SESSION['rol'] !== 'Administrador') {
 require_once __DIR__ . '/../config2/conexion.php';
 require_once __DIR__ . '/../includes/gestion_funciones.php';
 
-// Lectores activos: "Nombre Apellidos (usuario)" => id
+// Lectores activos: id => "Nombre Apellidos (usuario)"
 $lectores = [];
 $res = mysqli_query($conexion, "SELECT Id_Lector, CONCAT(TRIM(CONCAT(Nombres, ' ', Apellido_Paterno, ' ', IFNULL(Apellido_Materno, ''))), ' (', Nombre_Usuario, ')') AS Texto
                                 FROM lector WHERE Estado = 'activo' ORDER BY Nombres, Apellido_Paterno");
 while ($fila = mysqli_fetch_assoc($res)) {
-    $lectores[$fila['Texto']] = $fila['Id_Lector'];
+    $lectores[$fila['Id_Lector']] = $fila['Texto'];
 }
 
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $textoLector = trim($_POST['lector'] ?? '');
-    $idLector    = $lectores[$textoLector] ?? 0;
-    $idLibro     = (int) ($_POST['id_libro'] ?? 0);
-    $idEjemplar  = (int) ($_POST['id_ejemplar'] ?? 0);
-    $idPersonal  = (int) $_SESSION['id'];
+    $idLector   = (int) ($_POST['id_lector'] ?? 0);
+    $idLibro    = (int) ($_POST['id_libro'] ?? 0);
+    $idEjemplar = (int) ($_POST['id_ejemplar'] ?? 0);
+    $idPersonal = (int) $_SESSION['id'];
 
-    if ($idLector === 0) {
+    if (!isset($lectores[$idLector])) {
         $error = 'Elige un lector activo de la lista.';
     } elseif ($idLibro === 0 || $idEjemplar === 0) {
         $error = 'Selecciona el libro y el ejemplar disponible.';
@@ -103,16 +102,17 @@ include __DIR__ . '/../includes/panel_header.php';
 
     <form method="POST" action="prestamo_registrar.php" class="pr-form"
           data-confirmar="¿Registrar préstamo?"
-          data-mensaje="¿Confirmas prestar el ejemplar {id_ejemplar} de {id_libro} al lector seleccionado?">
+          data-mensaje="¿Confirmas prestar el ejemplar {id_ejemplar} de {id_libro} a {id_lector}?">
 
         <div class="pr-rejilla">
             <div class="mb-5">
-                <label for="lector" class="gs-etiqueta">Lector</label>
-                <input type="text" name="lector" id="lector" list="listaLectores" class="pr-campo" placeholder="Buscar lector por nombre..."
-                       value="<?= e($_POST['lector'] ?? '') ?>" autocomplete="off" required>
-                <datalist id="listaLectores">
-                    <?php foreach ($lectores as $texto => $id): ?><option value="<?= e($texto) ?>"><?php endforeach; ?>
-                </datalist>
+                <label for="id_lector" class="gs-etiqueta">Lector</label>
+                <select name="id_lector" id="id_lector" class="pr-campo" data-buscar="Buscar lector por nombre..." required>
+                    <option value="">Seleccionar lector</option>
+                    <?php foreach ($lectores as $id => $texto): ?>
+                        <option value="<?= $id ?>" <?= (int) ($_POST['id_lector'] ?? 0) === (int) $id ? 'selected' : '' ?>><?= e($texto) ?></option>
+                    <?php endforeach; ?>
+                </select>
                 <div class="pr-ayuda">
                     <span>¿No encuentras al lector?</span>
                     <a href="registrar_lector.php" class="pr-btn-claro">+ Registrar lector</a>
@@ -121,8 +121,8 @@ include __DIR__ . '/../includes/panel_header.php';
 
             <div class="mb-5">
                 <label for="id_libro" class="gs-etiqueta">Libro</label>
-                <select name="id_libro" id="id_libro" class="pr-campo" required>
-                    <option value="">Buscar libro por título...</option>
+                <select name="id_libro" id="id_libro" class="pr-campo" data-buscar="Buscar libro por título..." required>
+                    <option value="">Seleccionar libro</option>
                     <?php while ($l = mysqli_fetch_assoc($libros)): ?>
                         <option value="<?= $l['Id_Libro'] ?>" <?= (int) ($_POST['id_libro'] ?? 0) === (int) $l['Id_Libro'] ? 'selected' : '' ?>><?= e($l['Titulo']) ?></option>
                     <?php endwhile; ?>

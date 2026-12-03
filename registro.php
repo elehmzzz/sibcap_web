@@ -29,6 +29,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($nombres === '' || $apellido_paterno === '' || $correo === '' || $fecha_nacimiento === ''
         || $municipio === '' || $colonia === '' || $cp === '' || $nombre_usuario === '' || $contrasena === '') {
         $error = 'Llena todos los campos obligatorios.';
+    } elseif (!preg_match('/^[\p{L} ]+$/u', $nombres) || !preg_match('/^[\p{L} ]+$/u', $apellido_paterno)
+              || ($apellido_materno !== null && !preg_match('/^[\p{L} ]+$/u', $apellido_materno))) {
+        $error = 'El nombre y los apellidos solo pueden llevar letras.';
     } elseif (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
         $error = 'El correo electrónico no es válido.';
     } elseif ($telefono !== null && !preg_match('/^[0-9]{10}$/', $telefono)) {
@@ -131,7 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label for="nombres" class="form-label registro-label">Nombre(s)</label>
-                            <input type="text" name="nombres" id="nombres" class="form-control campo-login" placeholder="Juan Pérez" maxlength="60" required>
+                            <input type="text" name="nombres" id="nombres" class="form-control campo-login" pattern="[\p{L} ]+" title="Solo letras" data-solo="letras" placeholder="Juan Pérez" maxlength="60" required>
                         </div>
                         <div class="col-md-6">
                             <label for="correo" class="form-label registro-label">Correo electrónico</label>
@@ -139,15 +142,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                         <div class="col-md-6">
                             <label for="apellido_paterno" class="form-label registro-label">Apellido paterno</label>
-                            <input type="text" name="apellido_paterno" id="apellido_paterno" class="form-control campo-login" placeholder="Hernández" maxlength="60" required>
+                            <input type="text" name="apellido_paterno" id="apellido_paterno" class="form-control campo-login" pattern="[\p{L} ]+" title="Solo letras" data-solo="letras" placeholder="Hernández" maxlength="60" required>
                         </div>
                         <div class="col-md-6">
                             <label for="telefono" class="form-label registro-label">Teléfono</label>
-                            <input type="tel" name="telefono" id="telefono" class="form-control campo-login" placeholder="10 dígitos" pattern="[0-9]{10}" maxlength="10">
+                            <input type="tel" name="telefono" id="telefono" class="form-control campo-login" inputmode="numeric" title="Solo 10 números" data-solo="numeros" placeholder="10 dígitos" pattern="[0-9]{10}" maxlength="10">
                         </div>
                         <div class="col-md-6">
                             <label for="apellido_materno" class="form-label registro-label">Apellido materno</label>
-                            <input type="text" name="apellido_materno" id="apellido_materno" class="form-control campo-login" placeholder="Gutiérrez" maxlength="60">
+                            <input type="text" name="apellido_materno" id="apellido_materno" class="form-control campo-login" pattern="[\p{L} ]+" title="Solo letras" data-solo="letras" placeholder="Gutiérrez" maxlength="60">
                         </div>
                         <div class="col-md-6">
                             <label for="fecha_nacimiento" class="form-label registro-label">Fecha de nacimiento</label>
@@ -170,7 +173,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                         <div class="col-md-6">
                             <label for="cp" class="form-label registro-label">CP</label>
-                            <input type="text" name="cp" id="cp" class="form-control campo-login" placeholder="Ej. 43000" pattern="[0-9]{5}" maxlength="5" required>
+                            <input type="text" name="cp" id="cp" class="form-control campo-login" inputmode="numeric" data-solo="numeros" placeholder="Ej. 43000" pattern="[0-9]{5}" maxlength="5" required>
                         </div>
                     </div>
                 </div>
@@ -223,7 +226,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <!-- Bootstrap JS ONLINE -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     
-    <!-- script para ver las contraseñas -->
+    <!-- script para ver las contraseñas y filtrar campos -->
     <script>
         document.querySelectorAll('.btn-ver').forEach(function (boton) {
             boton.addEventListener('click', function () {
@@ -234,6 +237,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 campo.type = oculta ? 'text' : 'password';
                 icono.className = oculta ? 'bi bi-eye-slash' : 'bi bi-eye';
                 boton.setAttribute('aria-label', oculta ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            });
+        });
+
+        // Campos que solo aceptan letras o solo números
+        document.querySelectorAll('[data-solo]').forEach(function (campo) {
+            const quitar = campo.dataset.solo === 'numeros' ? /[^0-9]/g : /[^\p{L} ]/gu;
+            campo.addEventListener('input', function () {
+                const limpio = campo.value.replace(quitar, '');
+                if (limpio !== campo.value) campo.value = limpio;
             });
         });
     </script>
