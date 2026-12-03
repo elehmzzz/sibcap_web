@@ -42,16 +42,64 @@ body {
     border: 2px solid #42625B;
     border-radius: 10px;
 }
+
 /************ PIE DE PÁGINA ************/
 .pie {
     background-color: #205D61;
 }
+
 /************ ACERCA DE ************/
 .tarjeta-acerca {
-    background-color: #F0F3ED;
-    border-top: 5px solid #205D61;
+    background-color: #fff;
+    border: 1px solid #CBD8CC;
+    border-radius: 12px;
+    color: #42625B;
+    transition: box-shadow .2s, transform .2s;
+}
+.tarjeta-acerca:hover {
+    box-shadow: 0 6px 18px rgba(32, 93, 97, .15);
+    transform: translateY(-2px);
+}
+.acerca-destacada {
+    background-color: #205D61;
+    color: #F0F3ED;
+    border-radius: 14px;
+    min-height: 440px;
+}
+.acerca-destacada h2 {
+    color: #fff;
+}
+.acerca-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background-color: #E5EBE5;
     border-radius: 10px;
 }
+.acerca-icono-grande {
+    width: 64px;
+    height: 64px;
+    background-color: #F0F3ED;
+    border-radius: 12px;
+}
+.acerca-dudas {
+    background-color: #fff;
+    border: 1px solid #CBD8CC;
+    border-radius: 12px;
+}
+.boton-borde {
+    color: #205D61;
+    border: 1px solid #205D61;
+    border-radius: 10px;
+    background-color: transparent;
+}
+.boton-borde:hover {
+    background-color: #205D61;
+    color: #fff;
+}
+
 /************ LOGIN **************/
 .tarjeta-login {
     background-color: #CBD8CC;
