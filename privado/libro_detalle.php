@@ -1,9 +1,9 @@
 <?php
 $titulo  = 'Detalles del libro';
 $seccion = 'catalogo';
-include __DIR__ . '/includes/panel_header.php';
+include __DIR__ . '/../includes/panel_header.php';
 
-require_once __DIR__ . '/config2/conexion.php';
+require_once __DIR__ . '/../config2/conexion.php';
 
 $idLibro = (int) ($_GET['id'] ?? 0);
 
@@ -57,7 +57,7 @@ $libro = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 <?php endif; ?>
 
 <div class="text-end">
-    <a href="catalogo.php" class="btn boton-verde fw-bold px-5 py-2">Volver al catálogo</a>
+    <a href="<?= $rol === 'Lector' ? '../catalogo.php' : 'ejemplares.php' ?>" class="btn boton-verde fw-bold px-5 py-2">Volver al catálogo</a>
 </div>
 
-<?php include __DIR__ . '/includes/panel_footer.php'; ?>
+<?php include __DIR__ . '/../includes/panel_footer.php'; ?>

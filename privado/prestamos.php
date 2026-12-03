@@ -9,9 +9,9 @@ if (($_SESSION['rol'] ?? '') === 'Lector') {
 
 $titulo  = 'Préstamos';
 $seccion = 'prestamos';
-include __DIR__ . '/includes/panel_header.php';
+include __DIR__ . '/../includes/panel_header.php';
 
-require_once __DIR__ . '/config2/conexion.php';
+require_once __DIR__ . '/../config2/conexion.php';
 
 date_default_timezone_set('America/Mexico_City');
 $hoy = date('Y-m-d');
@@ -193,4 +193,4 @@ $resPrestamos = mysqli_stmt_get_result($stmt);
     </div>
 </div>
 
-<?php include __DIR__ . '/includes/panel_footer.php'; ?>
+<?php include __DIR__ . '/../includes/panel_footer.php'; ?>
