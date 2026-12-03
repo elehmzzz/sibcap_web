@@ -142,7 +142,7 @@ function escapar_cambio($texto) {
     <div class="cambio-estructura">
         <nav class="cambio-menu collapse" id="menu-cuenta" aria-label="Navegación de la cuenta">
             <a href="catalogo.php"><img src="img/cuenta/catalogo.svg" alt=""><span>Catálogo</span></a>
-            <a href="panel.php"><img src="img/cuenta/prestamos.svg" alt=""><span>Panel principal</span></a>
+            <a href="privado/panel.php"><img src="img/cuenta/prestamos.svg" alt=""><span>Panel principal</span></a>
             <a class="activo" href="cambiar_contrasena.php" aria-current="page"><span class="cambio-icono-perfil" aria-hidden="true"><img src="img/cuenta/perfil-cabeza.svg" alt=""><img src="img/cuenta/perfil-cuerpo.svg" alt=""></span><span>Cambiar contraseña</span></a>
         </nav>
         <main id="contenido" class="cambio-contenido" tabindex="-1">
@@ -163,7 +163,7 @@ function escapar_cambio($texto) {
                     <?php endforeach; ?>
                 </div>
                 <p class="cambio-ayuda" id="ayuda-contrasena">Utiliza al menos 8 caracteres para tu nueva contraseña.</p>
-                <div class="cambio-acciones"><a class="btn btn-outline-secondary" href="panel.php">Cancelar</a><button class="btn boton-verde" type="submit" <?= !$cuentaDisponible ? 'disabled' : '' ?>>Actualizar contraseña</button></div>
+                <div class="cambio-acciones"><a class="btn btn-outline-secondary" href="privado/panel.php">Cancelar</a><button class="btn boton-verde" type="submit" <?= !$cuentaDisponible ? 'disabled' : '' ?>>Actualizar contraseña</button></div>
             </form>
         </main>
     </div>

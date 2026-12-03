@@ -4,7 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 if (!isset($_SESSION['rol'])) {
-    header('Location: /../login.php');
+    header('Location: ../login.php');
     exit;
 }
 
@@ -58,7 +58,7 @@ function activo($nombreSeccion, $seccion) {
     <!-- Menú lateral -->
     <nav class="panel-sidebar p-3">
         <a href="panel.php" class="menu-item <?= activo('panel', $seccion) ?>"><i class="bi bi-grid"></i> Panel principal</a>
-        <a href="catalogo.php" class="menu-item <?= activo('catalogo', $seccion) ?>"><i class="bi bi-book"></i> Catálogo</a>
+        <a href="../catalogo.php" class="menu-item <?= activo('catalogo', $seccion) ?>"><i class="bi bi-book"></i> Catálogo</a>
 
         <?php if ($rol === 'Lector'): ?>
             <a href="mis_prestamos.php" class="menu-item <?= activo('mis_prestamos', $seccion) ?>"><i class="bi bi-journal-bookmark"></i> Mis préstamos</a>
