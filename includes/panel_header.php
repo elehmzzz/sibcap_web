@@ -4,7 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 if (!isset($_SESSION['rol'])) {
-    header('Location: login.php');
+    header('Location: /../login.php');
     exit;
 }
 
@@ -19,6 +19,8 @@ function activo($nombreSeccion, $seccion) {
     return $nombreSeccion === $seccion ? 'activo' : '';
 }
 ?>
+<!--   *********************   -->
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -29,10 +31,10 @@ function activo($nombreSeccion, $seccion) {
     <!-- Bootstrap ONLINE -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap OFFLINE -->
-    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="../css/bootstrap.min.css" rel="stylesheet">
 
     <!-- archivo de estilos -->
-    <link href="css/estilos.css" rel="stylesheet">
+    <link href="../css/estilos.css" rel="stylesheet">
     <!-- Íconos -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
@@ -40,7 +42,7 @@ function activo($nombreSeccion, $seccion) {
 
 <!-- Barra superior -->
 <div class="panel-topbar d-flex align-items-center px-4">
-    <img src="img/logo.png" alt="Logo SIBCAP" class="panel-logo me-3">
+    <img src="../img/logo.png" alt="Logo SIBCAP" class="panel-logo me-3">
     <span class="panel-marca">SIBCAP</span>
 
     <span class="panel-sistema ms-5 d-none d-md-inline">Sistema de Biblioteca</span>
@@ -71,7 +73,7 @@ function activo($nombreSeccion, $seccion) {
 
         <a href="perfil.php" class="menu-item <?= activo('perfil', $seccion) ?>"><i class="bi bi-person-fill"></i> Mi perfil</a>
 
-        <a href="logout.php" class="menu-item mt-4"><i class="bi bi-box-arrow-left"></i> Cerrar sesión</a>
+        <a href="../logout.php" class="menu-item mt-4"><i class="bi bi-box-arrow-left"></i> Cerrar sesión</a>
     </nav>
 
     <!-- Contenido de cada página -->
