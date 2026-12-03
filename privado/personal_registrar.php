@@ -1,0 +1,155 @@
+<?php
+session_start();
+
+// Candado: solo Administrador
+if (!isset($_SESSION['rol'])) {
+    header('Location: ../login.php');
+    exit;
+}
+if ($_SESSION['rol'] !== 'Administrador') {
+    header('Location: panel.php');
+    exit;
+}
+
+require_once __DIR__ . '/../config2/conexion.php';
+require_once __DIR__ . '/../includes/gestion_funciones.php';
+
+$error = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nombres   = trim($_POST['nombres'] ?? '');
+    $paterno   = trim($_POST['apellido_paterno'] ?? '');
+    $materno   = trim($_POST['apellido_materno'] ?? '');
+    $telefono  = trim($_POST['telefono'] ?? '');
+    $correo    = trim($_POST['correo'] ?? '');
+    $usuario   = trim($_POST['usuario'] ?? '');
+    $clave     = $_POST['contrasena'] ?? '';
+    $confirmar = $_POST['confirmar'] ?? '';
+    $tipo      = (int) ($_POST['tipo'] ?? 2);
+
+    if ($nombres === '' || $paterno === '' || $correo === '' || $usuario === '' || $clave === '') {
+        $error = 'Llena los campos obligatorios: nombre(s), apellido paterno, correo, contraseña y usuario.';
+    } elseif (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+        $error = 'El correo electrónico no es válido.';
+    } elseif ($telefono !== '' && !preg_match('/^[0-9]{10}$/', $telefono)) {
+        $error = 'El teléfono debe tener 10 dígitos.';
+    } elseif (!preg_match('/^[A-Za-z0-9._-]{4,50}$/', $usuario)) {
+        $error = 'El usuario debe tener de 4 a 50 caracteres (letras, números, punto, guion o guion bajo).';
+    } elseif (strlen($clave) < 6) {
+        $error = 'La contraseña debe tener al menos 6 caracteres.';
+    } elseif ($clave !== $confirmar) {
+        $error = 'Las contraseñas no coinciden.';
+    } elseif ($tipo !== 1 && $tipo !== 2) {
+        $error = 'Elige el tipo de permiso.';
+    }
+
+    // Usuario y correo no se pueden repetir (tampoco con un lector, porque comparten el inicio de sesión)
+    if ($error === '') {
+        $stmt = mysqli_prepare($conexion, "SELECT Id_Bibliotecario FROM bibliotecario WHERE Nombre_Usuario = ? OR Correo = ?
+                                           UNION ALL
+                                           SELECT Id_Lector FROM lector WHERE Nombre_Usuario = ?");
+        mysqli_stmt_bind_param($stmt, "sss", $usuario, $correo, $usuario);
+        mysqli_stmt_execute($stmt);
+        if (mysqli_num_rows(mysqli_stmt_get_result($stmt)) > 0) {
+            $error = 'El usuario o el correo ya pertenecen a otra cuenta.';
+        }
+    }
+
+    if ($error === '') {
+        $maternoBD  = ($materno === '') ? null : $materno;
+        $telefonoBD = ($telefono === '') ? null : $telefono;
+        $hash       = password_hash($clave, PASSWORD_DEFAULT);   // igual que registro.php
+
+        $stmt = mysqli_prepare($conexion, "INSERT INTO bibliotecario
+                                               (Nombres, Apellido_Paterno, Apellido_Materno, Telefono, Correo, Nombre_Usuario, Contrasenia, Id_Tipo_Usuario, Estado)
+                                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'activo')");
+        mysqli_stmt_bind_param($stmt, "sssssssi", $nombres, $paterno, $maternoBD, $telefonoBD, $correo, $usuario, $hash, $tipo);
+        mysqli_stmt_execute($stmt);
+
+        header('Location: personal_registrar.php?ok=1');
+        exit;
+    }
+}
+
+$v_tipo = (int) ($_POST['tipo'] ?? 2);
+
+$titulo  = 'Registrar personal';
+$seccion = 'gestion';
+include __DIR__ . '/../includes/panel_header.php';
+?>
+<link href="../css/gestion.css" rel="stylesheet">
+
+<div class="gs">
+    <h1 class="gs-titulo mb-3">Registrar personal</h1>
+    <h2 class="gs-subtitulo mt-0">Nuevo trabajador</h2>
+    <p class="mb-3" style="font-size:17px">Captura los datos y asigna el tipo de permiso.</p>
+
+    <?php if ($error): ?>
+        <div class="gs-aviso gs-aviso-error"><?= e($error) ?></div>
+    <?php endif; ?>
+
+    <form method="POST" action="personal_registrar.php" class="gs-tarjeta py-4"
+          data-confirmar="¿Registrar personal?"
+          data-mensaje="¿Confirmas crear la cuenta del trabajador con el tipo de permiso seleccionado?">
+        <div class="gs-rejilla-2 mb-3">
+            <div>
+                <label for="nombres" class="gs-etiqueta">Nombre(s)</label>
+                <input type="text" name="nombres" id="nombres" class="gs-campo" placeholder="Nombre(s)" maxlength="50" value="<?= e($_POST['nombres'] ?? '') ?>" required>
+            </div>
+            <div>
+                <label for="apellido_paterno" class="gs-etiqueta">Apellido paterno</label>
+                <input type="text" name="apellido_paterno" id="apellido_paterno" class="gs-campo" placeholder="Apellido paterno" maxlength="50" value="<?= e($_POST['apellido_paterno'] ?? '') ?>" required>
+            </div>
+            <div>
+                <label for="apellido_materno" class="gs-etiqueta">Apellido materno</label>
+                <input type="text" name="apellido_materno" id="apellido_materno" class="gs-campo" placeholder="Apellido materno" maxlength="50" value="<?= e($_POST['apellido_materno'] ?? '') ?>">
+            </div>
+            <div>
+                <label for="telefono" class="gs-etiqueta">Teléfono</label>
+                <input type="tel" name="telefono" id="telefono" class="gs-campo" placeholder="Teléfono" maxlength="10" pattern="[0-9]{10}" value="<?= e($_POST['telefono'] ?? '') ?>">
+            </div>
+            <div>
+                <label for="correo" class="gs-etiqueta">Correo electrónico</label>
+                <input type="email" name="correo" id="correo" class="gs-campo" placeholder="Correo electrónico" maxlength="100" value="<?= e($_POST['correo'] ?? '') ?>" required>
+            </div>
+            <div>
+                <label for="contrasena" class="gs-etiqueta">Contraseña inicial</label>
+                <input type="password" name="contrasena" id="contrasena" class="gs-campo" placeholder="Contraseña inicial" minlength="6" autocomplete="new-password" required>
+            </div>
+            <div>
+                <label for="confirmar" class="gs-etiqueta">Confirmar contraseña</label>
+                <input type="password" name="confirmar" id="confirmar" class="gs-campo" placeholder="Confirmar contraseña" minlength="6" autocomplete="new-password" required>
+            </div>
+            <div>
+                <label for="usuario" class="gs-etiqueta">Usuario</label>
+                <input type="text" name="usuario" id="usuario" class="gs-campo" placeholder="Escribe el nombre de usuario" maxlength="50" value="<?= e($_POST['usuario'] ?? '') ?>" required>
+            </div>
+        </div>
+
+        <p class="gs-etiqueta" style="font-size:16px">Tipo de permiso</p>
+        <div class="gs-permisos" style="gap:22px">
+            <label class="gs-permiso py-2">
+                <input type="radio" name="tipo" value="2" <?= $v_tipo === 2 ? 'checked' : '' ?>>
+                <b style="margin-bottom:8px">Bibliotecario</b>
+                <small>Consultar catálogo y ejemplares.</small>
+            </label>
+            <label class="gs-permiso py-2">
+                <input type="radio" name="tipo" value="1" <?= $v_tipo === 1 ? 'checked' : '' ?>>
+                <b style="margin-bottom:8px">Administrador</b>
+                <small>Acceso completo al sistema.</small>
+            </label>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center" style="margin-top:-8px">
+            <p class="gs-nota">La cuenta se registra activa, con el permiso asignado.</p>
+            <button type="submit" class="gs-btn gs-btn-ancho">Registrar personal</button>
+        </div>
+    </form>
+</div>
+
+<?php if (isset($_GET['ok'])) {
+    modal_exito('Personal registrado', 'La cuenta del trabajador se creó correctamente con el permiso asignado.', 'Volver a Gestionar personal', 'personal.php');
+} ?>
+
+<script src="../js/gestion.js"></script>
+<?php include __DIR__ . '/../includes/panel_footer.php'; ?>

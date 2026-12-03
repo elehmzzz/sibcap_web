@@ -1,0 +1,614 @@
+/* =========================================================
+   SIBCAP - Apartado de Gestión (Administrador)
+   Estilos de las pantallas del diseño "Diseños de la página web"
+   Se carga solo en las páginas de privado/ que son de gestión.
+   ========================================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+:root {
+    --gs-texto: #1e3b3a;
+    --gs-verde: #205d61;
+    --gs-verde-hover: #184a4d;
+    --gs-borde: #a9c7bf;
+    --gs-ok-fondo: #dff3e4;
+    --gs-ok-texto: #1f5a47;
+    --gs-mal-fondo: #f9e1dd;
+    --gs-mal-texto: #a52a2a;
+}
+
+.gs {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--gs-texto);
+    max-width: 1132px;
+    padding: 18px 26px 40px;
+    font-size: 16px;
+}
+
+/* ---------- Títulos ---------- */
+.gs-titulo {
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0 0 22px;
+    color: var(--gs-texto);
+}
+.gs-subtitulo {
+    font-size: 21px;
+    font-weight: 600;
+    margin: -6px 0 8px;
+}
+.gs-texto {
+    font-size: 17px;
+    margin: -6px 0 26px;
+}
+.gs-seccion {
+    font-size: 17px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin: 0 0 18px;
+}
+.gs-etiqueta {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+.gs-nota {
+    font-size: 14px;
+    margin: 0;
+}
+
+/* ---------- Tarjetas ---------- */
+.gs-tarjeta {
+    background: #fff;
+    border-radius: 8px;
+    padding: 24px 25px;
+    margin-bottom: 25px;
+}
+.gs-tarjeta-titulo {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+/* ---------- Botones ---------- */
+.gs-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: 6px;
+    border: 1px solid var(--gs-verde);
+    background: var(--gs-verde);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.gs-btn:hover { background: var(--gs-verde-hover); color: #fff; }
+.gs-btn-borde {
+    background: #fff;
+    color: var(--gs-texto);
+}
+.gs-btn-borde:hover { background: #f1f6f3; color: var(--gs-texto); }
+.gs-btn-peligro-borde {
+    background: #fff;
+    border-color: var(--gs-mal-texto);
+    color: var(--gs-mal-texto);
+}
+.gs-btn-peligro-borde:hover { background: #fdf1ef; color: var(--gs-mal-texto); }
+.gs-btn-peligro {
+    background: #a83232;
+    border-color: #a83232;
+}
+.gs-btn-peligro:hover { background: #8e2626; }
+.gs-btn:disabled,
+.gs-btn.deshabilitado {
+    background: #d4dbd8;
+    border-color: #d4dbd8;
+    color: #7c8885;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+.gs-btn-ancho { min-width: 208px; }
+
+/* ---------- Campos ---------- */
+.gs-campo {
+    display: block;
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--gs-texto);
+    font-size: 16px;
+    font-family: inherit;
+}
+.gs-campo::placeholder { color: #3e5655; opacity: 1; }
+.gs-tarjeta .gs-campo { border-color: var(--gs-borde); }
+.gs-campo:focus {
+    outline: none;
+    border-color: var(--gs-verde);
+    box-shadow: 0 0 0 3px rgba(32, 93, 97, 0.15);
+}
+textarea.gs-campo {
+    height: 108px;
+    padding: 14px;
+    resize: vertical;
+}
+select.gs-campo {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%231e3b3a'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    cursor: pointer;
+}
+.gs-select-centro { text-align: center; text-align-last: center; }
+.gs-campo-dinero {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    border: 1px solid var(--gs-borde);
+    border-radius: 6px;
+    padding: 0 14px;
+    gap: 6px;
+    font-size: 17px;
+}
+.gs-campo-dinero input {
+    border: 0;
+    outline: 0;
+    width: 70px;
+    font-size: 17px;
+    color: var(--gs-texto);
+    font-family: inherit;
+}
+.gs-campo-dinero:focus-within { border-color: var(--gs-verde); }
+
+/* ---------- Barra de filtros ---------- */
+.gs-filtros {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    margin-bottom: 30px;
+}
+.gs-filtros .gs-buscar { flex: 1 1 auto; }
+.gs-filtros .gs-desplegable { flex: 0 0 200px; }
+
+/* ---------- Tabla con filas en tarjeta (Gestionar libros) ---------- */
+.gs-lista-cab,
+.gs-lista-fila {
+    display: grid;
+    grid-template-columns: 2.3fr 2.4fr 2.3fr 1.9fr 108px;
+    align-items: center;
+    padding: 0 13px;
+}
+.gs-lista-cab {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+.gs-lista-fila {
+    background: #fff;
+    border-radius: 6px;
+    min-height: 70px;
+    margin-bottom: 12px;
+    font-size: 15px;
+}
+.gs-lista-fila .gs-btn { min-height: 44px; padding: 0 16px; }
+
+/* ---------- Tabla dentro de tarjeta ---------- */
+.gs-tabla {
+    background: #fff;
+    border-radius: 8px;
+    padding: 6px 16px 18px;
+}
+.gs-tabla table { width: 100%; border-collapse: collapse; }
+.gs-tabla th {
+    font-size: 15px;
+    font-weight: 700;
+    padding: 20px 4px 16px;
+    border-bottom: 1px solid #c8d8d1;
+    text-align: left;
+}
+.gs-tabla td {
+    padding: 12px 4px;
+    border-bottom: 1px solid #c8d8d1;
+    font-size: 16px;
+    vertical-align: middle;
+}
+.gs-tabla tr:last-child td { border-bottom: 0; }
+.gs-tabla .gs-fuerte { font-weight: 700; }
+.gs-tabla .gs-correo { font-size: 14px; margin-top: 4px; }
+.gs-tabla .gs-btn { width: 100%; max-width: 225px; }
+.gs-vacio { text-align: center; padding: 26px 0 !important; color: #52706a; }
+
+/* ---------- Estados (pastillas) ---------- */
+.gs-estado {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 135px;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 5px;
+    font-weight: 700;
+    font-size: 15px;
+}
+.gs-estado-chico { min-width: 112px; }
+.gs-estado-grande { min-width: 158px; }
+.gs-ok { background: var(--gs-ok-fondo); color: var(--gs-ok-texto); }
+.gs-mal { background: var(--gs-mal-fondo); color: var(--gs-mal-texto); }
+
+/* ---------- Avisos ---------- */
+.gs-aviso {
+    border-radius: 6px;
+    padding: 14px 18px;
+    font-size: 16px;
+    margin-bottom: 25px;
+}
+.gs-aviso-gris { background: #e4ebe5; }
+.gs-aviso-ok { background: #e0f2e6; padding: 30px 21px; font-size: 17px; }
+.gs-aviso-alerta { background: #f8ecdd; padding: 30px 21px; font-size: 17px; }
+.gs-aviso-error { background: var(--gs-mal-fondo); color: #7d1f1f; }
+
+/* ---------- Panel de gestión (tarjetas) ---------- */
+.gs-menu {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px 20px;
+}
+.gs-menu-tarjeta {
+    background: #fff;
+    border-radius: 5px;
+    padding: 28px 16px 14px;
+    text-align: center;
+}
+.gs-menu-tarjeta h3 {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0 0 22px;
+}
+.gs-menu-tarjeta .gs-btn { min-width: 210px; }
+
+/* ---------- Formulario de libro ---------- */
+.gs-libro {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: 40px;
+    align-items: start;
+}
+.gs-libro .gs-grupo { margin-bottom: 26px; }
+.gs-libro .gs-agregar {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+    margin-bottom: -8px;
+}
+.gs-libro .gs-agregar .gs-btn { min-height: 42px; font-size: 15px; padding: 0 20px; }
+.gs-portada {
+    background: #f3f7f5;
+    border: 1px solid #c4d9cf;
+    border-radius: 12px;
+    padding: 26px 30px 30px;
+    text-align: center;
+    margin-top: 10px;
+}
+.gs-portada h3 { font-size: 21px; font-weight: 600; margin: 0 0 25px; }
+.gs-portada-caja {
+    width: 190px;
+    height: 260px;
+    margin: 0 auto 20px;
+    background: #e2ece7;
+    border: 1px solid #a9c9bb;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 16px;
+}
+.gs-portada-caja img { width: 100%; height: 100%; object-fit: cover; }
+.gs-portada .gs-btn { width: 270px; min-height: 42px; }
+.gs-portada small { display: block; font-size: 14px; margin: 18px 0 22px; }
+.gs-enlace {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--gs-texto);
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+}
+.gs-enlace:hover { text-decoration: underline; }
+.gs-pie-form {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 26px;
+}
+.gs-pie-form .gs-acciones { display: flex; gap: 18px; }
+.gs-pie-form .gs-btn { min-width: 196px; }
+.gs-pie-form .gs-btn-borde { min-width: 146px; }
+
+/* ---------- Encabezado de registro (nombre + correo) ---------- */
+.gs-cabecera {
+    background: #fff;
+    border-radius: 8px;
+    padding: 20px 21px 18px;
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.gs-cabecera h2 { font-size: 23px; font-weight: 700; margin: 0 0 12px; }
+.gs-cabecera p { margin: 0; font-size: 16px; }
+.gs-cabecera .gs-estado-actual { text-align: center; }
+.gs-cabecera .gs-estado-actual strong { display: block; font-size: 15px; margin-bottom: 8px; }
+
+/* ---------- Datos del lector ---------- */
+.gs-datos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    background: #fff;
+    border-radius: 8px;
+    padding: 22px 21px 30px;
+    margin-bottom: 25px;
+}
+.gs-datos span { display: block; font-size: 15px; font-weight: 700; margin-bottom: 18px; }
+.gs-datos strong { font-size: 20px; font-weight: 700; color: var(--gs-verde); }
+.gs-datos strong.gs-rojo { color: var(--gs-mal-texto); }
+.gs-botones-derecha { display: flex; justify-content: flex-end; gap: 18px; }
+.gs-botones-derecha .gs-btn { min-width: 216px; }
+
+/* ---------- Tipo de permiso (radio en tarjeta) ---------- */
+.gs-permisos { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 26px; }
+.gs-permiso {
+    position: relative;
+    display: block;
+    border: 1px solid var(--gs-borde);
+    border-radius: 6px;
+    padding: 14px 16px;
+    cursor: pointer;
+    margin: 0;
+}
+.gs-permiso input { position: absolute; opacity: 0; }
+.gs-permiso b {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 17px;
+    margin-bottom: 14px;
+}
+.gs-permiso b::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--gs-texto);
+    box-sizing: border-box;
+}
+.gs-permiso small { font-size: 14px; display: block; }
+.gs-permiso:has(input:checked) { background: #dff3e4; border-color: #dff3e4; }
+.gs-permiso:has(input:checked) b::before { background: var(--gs-texto); box-shadow: inset 0 0 0 2px #dff3e4; }
+.gs-permiso:has(input:focus-visible) { outline: 3px solid rgba(32, 93, 97, 0.3); }
+
+/* ---------- Formularios en rejilla ---------- */
+.gs-rejilla-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; }
+.gs-rejilla-2 .gs-etiqueta { margin-bottom: 6px; }
+.gs-rejilla-2 .gs-campo { height: 42px; font-size: 14px; }
+.gs-rejilla-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+
+/* ---------- Ventana emergente (modal) ---------- */
+.gs-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 16px;
+}
+.gs-modal.abierto { display: flex; }
+.gs-modal-caja {
+    background: #fff;
+    border-radius: 14px;
+    width: 680px;
+    max-width: 100%;
+    padding: 40px 40px 42px;
+    text-align: center;
+    font-family: "Inter", system-ui, sans-serif;
+    color: #1e3b3a;
+}
+.gs-modal-caja h2 { font-size: 27px; font-weight: 700; margin: 0 0 42px; }
+.gs-modal-caja p { font-size: 17px; margin: 0 auto 54px; max-width: 540px; }
+.gs-modal-botones { display: flex; gap: 20px; justify-content: center; }
+.gs-modal-botones .gs-btn { flex: 0 1 290px; min-height: 44px; }
+.gs-modal-botones .gs-btn-unico { flex: 0 1 400px; }
+
+@media (max-width: 992px) {
+    .gs-libro, .gs-rejilla-2, .gs-rejilla-3, .gs-permisos, .gs-datos { grid-template-columns: 1fr; }
+    .gs-menu { grid-template-columns: 1fr 1fr; }
+    .gs-filtros { flex-wrap: wrap; }
+    .gs-lista-cab { display: none; }
+    .gs-lista-fila { grid-template-columns: 1fr; gap: 6px; padding: 14px; }
+}
+
+/* Campo con lista de sugerencias (autor / editorial) con flecha como el diseño */
+input[list].gs-campo {
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%231e3b3a'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+}
+input[list].gs-campo::-webkit-calendar-picker-indicator { opacity: 0; }
+
+/* =========================================================
+   Préstamos (bibliotecario y administrador)
+   ========================================================= */
+.pr-caja {
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px 26px 30px;
+}
+.pr-resumen {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.pr-dato {
+    background: #d7e8de;
+    border-radius: 8px;
+    padding: 12px 14px 14px;
+    height: 82px;
+}
+.pr-dato span { display: block; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.pr-dato strong { font-size: 25px; font-weight: 700; color: var(--gs-verde); }
+.pr-resumen .gs-btn { width: 100%; margin-left: 32px; width: calc(100% - 32px); }
+.pr-campo {
+    display: block;
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    background: #f0f7f2;
+    border: 1px solid #9cc9b4;
+    border-radius: 6px;
+    color: var(--gs-texto);
+    font-size: 16px;
+    font-family: inherit;
+}
+.pr-campo::placeholder { color: #37504e; opacity: 1; }
+.pr-campo:focus { outline: none; border-color: var(--gs-verde); box-shadow: 0 0 0 3px rgba(32, 93, 97, 0.15); }
+select.pr-campo, input[list].pr-campo {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 38px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%231e3b3a'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 22px center;
+    cursor: pointer;
+}
+input[list].pr-campo { cursor: text; }
+input[list].pr-campo::-webkit-calendar-picker-indicator { opacity: 0; }
+.pr-campo[readonly] { cursor: default; }
+.pr-filtros {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 22px;
+    margin-bottom: 20px;
+}
+.pr-tabla {
+    background: #f0f7f2;
+    border-radius: 6px;
+    padding: 8px 12px 14px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+.pr-tabla table { width: 100%; border-collapse: collapse; }
+.pr-tabla th { font-size: 15px; font-weight: 700; padding: 12px 0 10px; text-align: left; }
+.pr-tabla td { font-size: 15px; padding: 7px 0; vertical-align: middle; }
+.pr-btn-detalle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 140px;
+    height: 44px;
+    border: 1px solid #9cc9b4;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--gs-texto);
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+}
+.pr-btn-detalle:hover { background: #e6f1ea; color: var(--gs-texto); }
+.pr-rojo { color: #ab4f33 !important; }
+.pr-verde { color: var(--gs-verde) !important; }
+
+/* Registrar préstamo */
+.pr-form {
+    background: #fff;
+    border-radius: 8px;
+    padding: 30px 26px 36px;
+    min-height: 640px;
+    display: flex;
+    flex-direction: column;
+}
+.pr-rejilla {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 40px;
+    max-width: 1020px;
+}
+.pr-rejilla .gs-etiqueta { font-size: 16px; margin-bottom: 12px; }
+.pr-ayuda {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+    font-size: 14px;
+}
+.pr-btn-claro {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 36px;
+    background: #f0f7f2;
+    border: 1px solid #9cc9b4;
+    border-radius: 6px;
+    color: var(--gs-texto);
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+}
+.pr-btn-claro:hover { background: #e3efe7; color: var(--gs-texto); }
+.pr-nota { font-size: 13px; margin-top: 8px; color: #3e5655; }
+
+/* Detalle del préstamo */
+.pr-detalle {
+    background: #fff;
+    border-radius: 8px;
+    padding: 30px 26px 32px;
+}
+.pr-detalle-datos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 26px 40px;
+    margin-bottom: 42px;
+}
+.pr-detalle-datos span { display: block; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+.pr-detalle-datos strong { font-size: 21px; font-weight: 400; }
+.pr-detalle h2 { font-size: 21px; font-weight: 700; margin: 0 0 12px; }
+.pr-resumen-caja {
+    background: #f0f7f2;
+    border: 1px solid #9cc9b4;
+    border-radius: 6px;
+    padding: 16px 18px 18px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+.pr-resumen-caja span { display: block; font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+.pr-resumen-caja strong { font-size: 30px; font-weight: 700; color: var(--gs-verde); }
+.pr-detalle .pr-pie { display: flex; justify-content: flex-end; margin-top: 30px; }
+.pr-detalle .pr-pie .gs-btn { min-width: 260px; }
+.gs-modal .pr-btn-claro { flex: 0 1 220px; }
+.gs-modal-botones .pr-dos { flex: 0 1 220px; }
+
+@media (max-width: 992px) {
+    .pr-resumen, .pr-filtros, .pr-rejilla, .pr-detalle-datos, .pr-resumen-caja { grid-template-columns: 1fr; }
+    .pr-resumen .gs-btn { margin-left: 0; width: 100%; }
+}
