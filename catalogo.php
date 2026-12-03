@@ -92,7 +92,7 @@ $resLibros = mysqli_stmt_get_result($stmt);
                                 <div class="libro-titulo mt-2"><?= htmlspecialchars($libro['Titulo']) ?></div>
                                 <div class="libro-autor mb-2"><?= htmlspecialchars($libro['Autor']) ?></div>
 
-                                <a href="libro_detalle.php?id=<?= $libro['Id_Libro'] ?>" class="btn boton-verde btn-sm w-100 mt-auto">Ver detalles</a>
+                                <a href="privado/libro_detalle.php?id=<?= $libro['Id_Libro'] ?>" class="btn boton-verde btn-sm w-100 mt-auto">Ver detalles</a>
                             </div>
                         </div>
                     <?php endwhile; ?>
