@@ -1,135 +1,208 @@
 <?php
 session_start();
 
-// Esta pantalla es solo para bibliotecario y administrador
-if (($_SESSION['rol'] ?? '') === 'Lector') {
-    header('Location: panel.php?acceso=denegado');
+// Candado: solo personal (Empleado o Administrador)
+if (!isset($_SESSION['rol'])) {
+    header('Location: ../login.php');
     exit;
 }
+if ($_SESSION['rol'] !== 'Empleado' && $_SESSION['rol'] !== 'Administrador') {
+    header('Location: panel.php');
+    exit;
+}
+
+require_once __DIR__ . '/../config2/conexion.php';
+require_once __DIR__ . '/../includes/gestion_funciones.php';
+
+$id = (int) ($_GET['id'] ?? 0);
+
+$stmt = mysqli_prepare($conexion, "SELECT * FROM vista_prestamos WHERE Id_Prestamo = ?");
+mysqli_stmt_bind_param($stmt, "i", $id);
+mysqli_stmt_execute($stmt);
+$p = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+if (!$p) {
+    header('Location: prestamos.php');
+    exit;
+}
+
+$estatus = (int) $p['Id_Estatus'];
+$error   = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $accion = $_POST['accion'] ?? '';
+
+    try {
+        // Registrar la devolución (pagada = 1 si la multa se pagó en ese momento)
+        if ($accion === 'finalizar' && $estatus === 1) {
+            $pagada = (($_POST['pagada'] ?? '0') === '1') ? 1 : 0;
+            $stmt = mysqli_prepare($conexion, "CALL sp_finalizar_prestamo(?, ?)");
+            mysqli_stmt_bind_param($stmt, "ii", $id, $pagada);
+            if (mysqli_stmt_execute($stmt)) {
+                $tipo = ($p['Multa'] > 0) ? ($pagada ? 'pagado' : 'pendiente') : 'devuelto';
+                header('Location: prestamo_detalle.php?id=' . $id . '&ok=' . $tipo);
+                exit;
+            }
+            $error = 'No se pudo finalizar el préstamo.';
+        }
+
+        // Confirmar el pago de una multa que quedó pendiente
+        if ($accion === 'pagar' && $estatus === 3) {
+            $stmt = mysqli_prepare($conexion, "CALL sp_pagar_multa(?)");
+            mysqli_stmt_bind_param($stmt, "i", $id);
+            if (mysqli_stmt_execute($stmt)) {
+                header('Location: prestamo_detalle.php?id=' . $id . '&ok=pago');
+                exit;
+            }
+            $error = 'No se pudo registrar el pago.';
+        }
+    } catch (mysqli_sql_exception $ex) {
+        $error = 'No se pudo completar la operación. Recarga la página e inténtalo de nuevo.';
+    }
+}
+
+// Estado que se muestra
+$rojo = false;
+if ($estatus === 1 && $p['Vencido']) {
+    $textoEstado = 'Vencido';
+    $rojo = true;
+} elseif ($estatus === 1) {
+    $textoEstado = 'Vigente';
+} elseif ($estatus === 2) {
+    $textoEstado = 'Devuelto';
+} elseif ($estatus === 3) {
+    $textoEstado = 'Multa pendiente';
+    $rojo = true;
+} else {
+    $textoEstado = 'Multa pagada';
+}
+
+// Días que faltan para la fecha límite
+$hoy      = new DateTime('today');
+$limite   = new DateTime($p['Fecha_Devolucion']);
+$restan   = (int) $hoy->diff($limite)->format('%r%a');
+$multa    = (float) $p['Multa'];
+$multaTxt = '$' . (floor($multa) == $multa ? number_format($multa, 0) : number_format($multa, 2)) . ' MXN';
 
 $titulo  = 'Detalles del préstamo';
 $seccion = 'prestamos';
 include __DIR__ . '/../includes/panel_header.php';
+?>
+<link href="../css/gestion.css" rel="stylesheet">
 
-require_once __DIR__ . '/../config2/conexion.php';
+<div class="gs">
+    <h1 class="gs-titulo">Detalles del préstamo</h1>
 
-date_default_timezone_set('America/Mexico_City');
-$hoy = new DateTime('today');
+    <?php if ($error): ?>
+        <div class="gs-aviso gs-aviso-error"><?= e($error) ?></div>
+    <?php endif; ?>
 
-$idPrestamo = (int) ($_GET['id'] ?? 0);
+    <div class="pr-detalle">
+        <div class="pr-detalle-datos">
+            <div><span>Número de préstamo</span><strong><?= codigo_prestamo($p['Id_Prestamo']) ?></strong></div>
+            <div><span>Estado</span><strong class="<?= $rojo ? 'pr-rojo' : '' ?>"><?= $textoEstado ?></strong></div>
+            <div><span>Lector</span><strong><?= e($p['Lector']) ?></strong></div>
+            <div><span>Libro</span><strong><?= e($p['Titulo']) ?></strong></div>
+            <div><span>Fecha límite de devolución</span><strong><?= $limite->format('d/m/Y') ?></strong></div>
+            <?php if ($p['Fecha_Entrega']): ?>
+                <div><span>Fecha de entrega</span><strong><?= date('d/m/Y', strtotime($p['Fecha_Entrega'])) ?></strong></div>
+            <?php endif; ?>
+        </div>
 
-// Datos del préstamo
-$sql = "SELECT p.Id_Prestamo, p.Id_Estatus, ep.Nombre AS Estatus, li.Titulo,
-               TRIM(CONCAT(le.Nombres, ' ', le.Apellido_Paterno, ' ', IFNULL(le.Apellido_Materno, ''))) AS Lector,
-               p.Fecha_Devolucion, p.Fecha_Entrega, p.Retraso, p.Multa
-        FROM prestamo p
-        JOIN estatus_prestamo ep ON ep.Id_Estatus = p.Id_Estatus
-        JOIN ejemplar ej ON ej.Id_Ejemplar = p.Id_Ejemplar
-        JOIN libro li ON li.Id_Libro = ej.Id_Libro
-        JOIN lector le ON le.Id_Lector = p.Id_Lector
-        WHERE p.Id_Prestamo = ?";
-$stmt = mysqli_prepare($conexion, $sql);
-mysqli_stmt_bind_param($stmt, "i", $idPrestamo);
-mysqli_stmt_execute($stmt);
-$prestamo = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+        <h2>Resumen del préstamo</h2>
 
-if ($prestamo) {
-    // Reglas de la biblioteca: cuánto se cobra por día y días de tolerancia
-    $regla = mysqli_fetch_assoc(mysqli_query($conexion, "SELECT Penalizacion, Dias_Tolerancia FROM regla_prestamo WHERE Id_Regla = 1"));
+        <?php if ($estatus === 1 && !$p['Vencido']): ?>
+            <div class="pr-resumen-caja">
+                <div>
+                    <span>Días restantes para devolver</span>
+                    <strong><?= $restan === 0 ? 'Vence hoy' : ($restan === 1 ? '1 día' : $restan . ' días') ?></strong>
+                </div>
+            </div>
+            <p class="gs-nota mt-3">Devuelve el ejemplar antes de la fecha límite para evitar multas.</p>
 
-    $fechaLimite = new DateTime($prestamo['Fecha_Devolucion']);
-    $prestado    = ($prestamo['Id_Estatus'] == 1);
-    $vencido     = ($prestado && $hoy > $fechaLimite);
+        <?php elseif ($estatus === 1): ?>
+            <div class="pr-resumen-caja">
+                <div><span>Días de retraso</span><strong class="pr-rojo"><?= (int) $p['Dias_Atraso'] ?></strong></div>
+                <div><span>Multa acumulada</span><strong class="pr-rojo"><?= $multaTxt ?></strong></div>
+            </div>
+            <p class="gs-nota mt-3">La multa aumenta cada día mientras no se devuelva el ejemplar.</p>
 
-    if ($vencido) {
-        $estado = 'Vencido';
-        // Días de retraso después de la tolerancia, y la multa por esos días
-        $limiteMulta = (clone $fechaLimite)->modify('+' . (int) $regla['Dias_Tolerancia'] . ' days');
-        $diasRetraso = ($hoy > $limiteMulta) ? $limiteMulta->diff($hoy)->days : 0;
-        $multa       = $diasRetraso * $regla['Penalizacion'];
-    } elseif ($prestado) {
-        $estado         = 'Vigente';
-        $diasRestantes  = $hoy->diff($fechaLimite)->days;
-    } else {
-        // Préstamo ya cerrado: se usa lo que se guardó al devolverlo
-        $estado      = $prestamo['Estatus'];
-        $diasRetraso = (int) $prestamo['Retraso'];
-        $multa       = $prestamo['Multa'];
-    }
+        <?php elseif ($estatus === 3): ?>
+            <div class="pr-resumen-caja">
+                <div><span>Días de retraso</span><strong class="pr-rojo"><?= (int) $p['Dias_Atraso'] ?></strong></div>
+                <div><span>Multa pendiente</span><strong class="pr-rojo"><?= $multaTxt ?></strong></div>
+            </div>
+            <p class="gs-nota mt-3">El ejemplar ya se devolvió. Falta confirmar el pago de la multa.</p>
+
+        <?php else: ?>
+            <div class="pr-resumen-caja">
+                <div><span>Días de retraso</span><strong><?= (int) $p['Dias_Atraso'] ?></strong></div>
+                <div><span><?= $estatus === 4 ? 'Multa pagada' : 'Multa' ?></span><strong><?= $multa > 0 ? $multaTxt : 'Sin multa' ?></strong></div>
+            </div>
+            <p class="gs-nota mt-3">El préstamo está cerrado.</p>
+        <?php endif; ?>
+
+        <div class="pr-pie">
+            <?php if ($estatus === 1 && $multa > 0): ?>
+                <!-- Vencido con multa: se pregunta si ya pagó -->
+                <button type="button" class="gs-btn" id="btnFinalizar">Finalizar préstamo</button>
+            <?php elseif ($estatus === 1): ?>
+                <form method="POST" action="prestamo_detalle.php?id=<?= $id ?>"
+                      data-confirmar="¿Finalizar préstamo?"
+                      data-mensaje="¿Confirmas que el ejemplar de <?= e($p['Titulo']) ?> fue devuelto por <?= e($p['Lector']) ?>?">
+                    <input type="hidden" name="accion" value="finalizar">
+                    <input type="hidden" name="pagada" value="0">
+                    <button type="submit" class="gs-btn">Finalizar préstamo</button>
+                </form>
+            <?php elseif ($estatus === 3): ?>
+                <form method="POST" action="prestamo_detalle.php?id=<?= $id ?>"
+                      data-confirmar="¿Confirmar pago?"
+                      data-mensaje="¿Confirmas que <?= e($p['Lector']) ?> pagó la multa de <?= $multaTxt ?>?">
+                    <input type="hidden" name="accion" value="pagar">
+                    <button type="submit" class="gs-btn">Confirmar pago de multa</button>
+                </form>
+            <?php else: ?>
+                <a href="prestamos.php" class="gs-btn gs-btn-borde">Volver a Préstamos</a>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+
+<?php if ($estatus === 1 && $multa > 0): ?>
+    <!-- Ventana: ¿pagó la multa al devolver? -->
+    <div class="gs-modal" id="modalMulta">
+        <form method="POST" action="prestamo_detalle.php?id=<?= $id ?>" class="gs-modal-caja" role="dialog" aria-modal="true">
+            <input type="hidden" name="accion" value="finalizar">
+            <h2>¿Finalizar préstamo?</h2>
+            <p>Confirma que <?= e($p['Titulo']) ?> fue devuelto. Multa pendiente de referencia: <?= $multaTxt ?>.</p>
+            <div class="gs-modal-botones">
+                <button type="submit" name="pagada" value="0" class="pr-btn-claro pr-dos">No, aún no</button>
+                <button type="submit" name="pagada" value="1" class="gs-btn pr-dos">Sí, pagó</button>
+            </div>
+        </form>
+    </div>
+    <script>
+    (function () {
+        var modal = document.getElementById('modalMulta');
+        document.getElementById('btnFinalizar').addEventListener('click', function () { modal.classList.add('abierto'); });
+        // Se cierra al dar clic afuera o con Esc
+        modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.remove('abierto'); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') modal.classList.remove('abierto'); });
+    })();
+    </script>
+<?php endif; ?>
+
+<?php
+$ok = $_GET['ok'] ?? '';
+if ($ok === 'devuelto') {
+    modal_exito('Préstamo finalizado', 'Se registró la devolución. El ejemplar vuelve a estar disponible.', 'Volver a Préstamos', 'prestamos.php');
+} elseif ($ok === 'pagado') {
+    modal_exito('Préstamo finalizado', 'Devolución registrada y pago de multa confirmado por el personal. Adeudo liquidado.', 'Volver a Préstamos', 'prestamos.php');
+} elseif ($ok === 'pendiente') {
+    modal_exito('Préstamo finalizado', 'Devolución registrada. El ejemplar vuelve a estar disponible y la multa queda pendiente de pago.', 'Volver a Préstamos', 'prestamos.php');
+} elseif ($ok === 'pago') {
+    modal_exito('Pago registrado', 'Se confirmó el pago de la multa. Adeudo liquidado.', 'Volver a Préstamos', 'prestamos.php');
 }
 ?>
 
-<h1 class="panel-titulo">Detalles del préstamo</h1>
-
-<div class="panel-blanco p-4">
-    <?php if ($prestamo): ?>
-
-        <div class="row g-4 mb-4">
-            <div class="col-md-6">
-                <div class="registro-label">Número de préstamo</div>
-                <div class="fs-4 titulo">P<?= str_pad($prestamo['Id_Prestamo'], 3, '0', STR_PAD_LEFT) ?></div>
-            </div>
-            <div class="col-md-6">
-                <div class="registro-label">Estado</div>
-                <div class="fs-4 titulo <?= $vencido ? 'text-danger' : '' ?>"><?= htmlspecialchars($estado) ?></div>
-            </div>
-            <div class="col-md-6">
-                <div class="registro-label">Lector</div>
-                <div class="fs-4 titulo"><?= htmlspecialchars($prestamo['Lector']) ?></div>
-            </div>
-            <div class="col-md-6">
-                <div class="registro-label">Libro</div>
-                <div class="fs-4 titulo"><?= htmlspecialchars($prestamo['Titulo']) ?></div>
-            </div>
-            <div class="col-md-6">
-                <div class="registro-label">Fecha límite de devolución</div>
-                <div class="fs-4 titulo"><?= $fechaLimite->format('d/m/Y') ?></div>
-            </div>
-            <?php if (!$prestado && $prestamo['Fecha_Entrega']): ?>
-                <div class="col-md-6">
-                    <div class="registro-label">Fecha de entrega</div>
-                    <div class="fs-4 titulo"><?= date('d/m/Y', strtotime($prestamo['Fecha_Entrega'])) ?></div>
-                </div>
-            <?php endif; ?>
-        </div>
-
-        <!-- RESUMEN -->
-        <h2 class="fs-4 fw-bold titulo">Resumen del préstamo</h2>
-        <div class="seccion-clara border rounded-3 p-3 mb-3">
-            <?php if ($estado === 'Vigente'): ?>
-                <div class="registro-label">Días restantes para devolver</div>
-                <div class="fs-2 fw-bold titulo"><?= $diasRestantes ?> <?= $diasRestantes == 1 ? 'día' : 'días' ?></div>
-            <?php else: ?>
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="registro-label">Días de retraso</div>
-                        <div class="fs-2 fw-bold titulo <?= $diasRetraso > 0 ? 'text-danger' : '' ?>"><?= $diasRetraso ?></div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="registro-label"><?= $vencido ? 'Multa acumulada' : 'Multa' ?></div>
-                        <div class="fs-2 fw-bold titulo <?= $multa > 0 ? 'text-danger' : '' ?>">$<?= number_format($multa, 2) ?> MXN</div>
-                    </div>
-                </div>
-            <?php endif; ?>
-        </div>
-
-        <?php if ($estado === 'Vigente'): ?>
-            <p class="mb-4">Devuelve el ejemplar antes de la fecha límite para evitar multas.</p>
-        <?php elseif ($vencido): ?>
-            <p class="mb-4">La multa aumenta cada día mientras no se devuelva el ejemplar.</p>
-        <?php endif; ?>
-
-        <div class="text-end">
-            <a href="prestamos.php" class="btn boton-verde fw-bold px-5 py-2">Volver a préstamos</a>
-        </div>
-
-    <?php else: ?>
-        <div class="text-center py-5">
-            <p class="fw-bold fs-5 mb-1">Préstamo no encontrado</p>
-            <p class="texto-secundario">No existe un préstamo con ese número.</p>
-            <a href="prestamos.php" class="btn boton-verde">Volver a préstamos</a>
-        </div>
-    <?php endif; ?>
-</div>
-
+<script src="../js/gestion.js"></script>
 <?php include __DIR__ . '/../includes/panel_footer.php'; ?>
