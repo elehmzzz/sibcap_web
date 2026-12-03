@@ -35,3 +35,25 @@
     flex: none;
     margin-top: 2px;
 }
+
+/************ NUESTRA HISTORIA ************/
+.historia-foto {
+    height: 260px;
+    background-color: #F0F3ED;
+    border: 1px dashed #8FA89B;
+    border-radius: 16px;
+}
+.historia-foto-real {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    border-radius: 16px;
+}
+.etiqueta-historia {
+    background-color: #E5EBE5;
+    color: #205D61;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+}

@@ -107,7 +107,6 @@ $demas     = array_slice($temas, 1);
                         <?php endforeach; ?>
                     </div>
                 </div>
-
             </div>
 
             <?php endif; ?>
