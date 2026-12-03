@@ -129,3 +129,83 @@
 .estado-devuelto { background: #E5EBE5; color: #203B3A; }
 .estado-multa    { background: #F6E3D5; color: #7A3E1C; }
 .estado-pagada   { background: #DCE9E0; color: #203B3A; }
+
+/* ===== Misión, visión y valores ===== */
+.tarjeta-mv {
+    border-radius: 16px;
+    padding: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+}
+.tarjeta-mv > div {
+    flex: 1 1 400px;
+}
+.tarjeta-mv h2 {
+    margin: 0 0 10px;
+    font-size: 28px;
+    font-weight: 700;
+}
+.tarjeta-mv p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.75;
+}
+.icono-mv {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Misión: fondo verde */
+.tarjeta-mision { background: #205D61; }
+.tarjeta-mision h2 { color: #fff; }
+.tarjeta-mision p { color: #E5EBE5; }
+.tarjeta-mision .icono-mv { background: #F0F3ED; }
+
+/* Visión: fondo blanco */
+.tarjeta-vision { background: #fff; border: 1px solid #CBD8CC; }
+.tarjeta-vision h2 { color: #203B3A; }
+.tarjeta-vision p { color: #42625B; }
+.tarjeta-vision .icono-mv { background: #E5EBE5; }
+
+/* Valores */
+.tarjeta-valor {
+    background: #fff;
+    border: 1px solid #CBD8CC;
+    border-radius: 12px;
+    padding: 22px 26px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+.numero-valor {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #E5EBE5;
+    color: #205D61;
+    font-weight: 700;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.tarjeta-valor h3 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #203B3A;
+}
+.tarjeta-valor p {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.7;
+    color: #42625B;
+}
