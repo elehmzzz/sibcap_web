@@ -1,9 +1,10 @@
 <?php
 $titulo  = 'Panel principal';
 $seccion = 'panel';
-include __DIR__ . '/includes/panel_header.php';
 
-require_once __DIR__ . '/config2/conexion.php';
+include __DIR__ . '../../includes/panel_header.php';
+
+require_once __DIR__ . '../../config2/conexion.php';
 
 $lectoresRegistrados = 0;
 $prestamosVigentes   = 0;   // se conecta cuando tengamos la tabla de préstamos
@@ -56,4 +57,4 @@ if ($rol !== 'Lector') {
     <?php endif; ?>
 </div>
 
-<?php include __DIR__ . '/includes/panel_footer.php'; ?>
+<?php include __DIR__ . '/../includes/panel_footer.php'; ?>
