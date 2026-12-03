@@ -1,0 +1,334 @@
+/************ ¿QUÉ ES SIBCAP? ************/
+.contenedor-angosto {
+    max-width: 960px;
+}
+.que-es-icono {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    background-color: #205D61;
+    border-radius: 10px;
+}
+.tarjeta-info {
+    background-color: #fff;
+    border: 1px solid #CBD8CC;
+    border-radius: 12px;
+}
+.titulo-antes {
+    color: #8A4B2A;
+}
+.tarjeta-ahora {
+    background-color: #205D61;
+    color: #fff;
+    border-radius: 12px;
+}
+.lista-iconos li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+}
+.lista-iconos svg {
+    flex: none;
+    margin-top: 2px;
+}
+
+/************ NUESTRA HISTORIA ************/
+.historia-foto {
+    height: 260px;
+    background-color: #F0F3ED;
+    border: 1px dashed #8FA89B;
+    border-radius: 16px;
+}
+.historia-foto-real {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    border-radius: 16px;
+}
+.etiqueta-historia {
+    background-color: #E5EBE5;
+    color: #205D61;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+}
+
+/* ===== ¿Cómo funciona? ===== */
+.lista-pasos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.tarjeta-paso {
+    background: #fff;
+    border: 1px solid #CBD8CC;
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+}
+.numero-paso {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #205D61;
+    color: #fff;
+    font-weight: 700;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.tarjeta-paso h3 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #203B3A;
+}
+.tarjeta-paso p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #42625B;
+}
+
+.tarjeta-estado {
+    height: 100%;
+    background: #fff;
+    border: 1px solid #CBD8CC;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.tarjeta-estado p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #42625B;
+}
+.etiqueta-estado {
+    align-self: flex-start;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+}
+.estado-activo   { background: #205D61; color: #fff; }
+.estado-devuelto { background: #E5EBE5; color: #203B3A; }
+.estado-multa    { background: #F6E3D5; color: #7A3E1C; }
+.estado-pagada   { background: #DCE9E0; color: #203B3A; }
+
+/* ===== Misión, visión y valores ===== */
+.tarjeta-mv {
+    border-radius: 16px;
+    padding: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+}
+.tarjeta-mv > div {
+    flex: 1 1 400px;
+}
+.tarjeta-mv h2 {
+    margin: 0 0 10px;
+    font-size: 28px;
+    font-weight: 700;
+}
+.tarjeta-mv p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.75;
+}
+.icono-mv {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Misión: fondo verde */
+.tarjeta-mision { background: #205D61; }
+.tarjeta-mision h2 { color: #fff; }
+.tarjeta-mision p { color: #E5EBE5; }
+.tarjeta-mision .icono-mv { background: #F0F3ED; }
+
+/* Visión: fondo blanco */
+.tarjeta-vision { background: #fff; border: 1px solid #CBD8CC; }
+.tarjeta-vision h2 { color: #203B3A; }
+.tarjeta-vision p { color: #42625B; }
+.tarjeta-vision .icono-mv { background: #E5EBE5; }
+
+/* Valores */
+.tarjeta-valor {
+    background: #fff;
+    border: 1px solid #CBD8CC;
+    border-radius: 12px;
+    padding: 22px 26px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+.numero-valor {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #E5EBE5;
+    color: #205D61;
+    font-weight: 700;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.tarjeta-valor h3 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #203B3A;
+}
+.tarjeta-valor p {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.7;
+    color: #42625B;
+}
+
+/************** Reglas de préstamo ***************/
+.tarjeta-regla {
+    height: 100%;
+    background: #fff;
+    border: 1px solid #CBD8CC;
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.encabezado-regla {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #203B3A;
+}
+.icono-regla {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #E5EBE5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.valor-regla {
+    font-size: 34px;
+    font-weight: 700;
+    color: #205D61;
+}
+.tarjeta-regla p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #42625B;
+}
+
+.tarjeta-calculo {
+    background: #fff;
+    border: 1px solid #CBD8CC;
+    border-radius: 12px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.formula-multa {
+    background: #F0F3ED;
+    border-radius: 10px;
+    padding: 18px 20px;
+    font-size: 18px;
+    line-height: 1.7;
+    color: #203B3A;
+}
+.tarjeta-calculo p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.7;
+    color: #42625B;
+}
+.tarjeta-calculo p strong {
+    color: #203B3A;
+}
+
+.tarjeta-pago {
+    background: #fff;
+    border: 1px solid #CBD8CC;
+    border-radius: 12px;
+    padding: 24px;
+}
+.tarjeta-pago h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #203B3A;
+}
+.tarjeta-pago p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #42625B;
+}
+
+/************ COMUNES DE LAS SUBPÁGINAS ************/
+.titulo-subpagina {
+    color: #203B3A;
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    margin-bottom: .5rem;
+}
+.intro-subpagina {
+    color: #42625B;
+    font-size: 1.25rem;
+    line-height: 1.6;
+    max-width: 720px;
+    margin: 0;
+}
+.titulo-seccion-acerca {
+    color: #203B3A;
+    font-weight: 700;
+    font-size: 1.75rem;
+}
+.texto-acerca {
+    color: #42625B;
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+.btn-volver-acerca {
+    color: #205D61;
+    border: 1px solid #205D61;
+    border-radius: 10px;
+    background-color: transparent;
+    font-weight: 600;
+}
+.btn-volver-acerca:hover {
+    background-color: #205D61;
+    color: #fff;
+}

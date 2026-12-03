@@ -1,0 +1,132 @@
+/************ PREGUNTAS FRECUENTES ************/
+.contenedor-faq {
+    max-width: 960px;
+}
+
+/* Parte de arriba */
+.hero-faq {
+    background: #F0F3ED;
+    padding: 44px 0;
+}
+.icono-faq {
+    flex: none;
+    width: 72px;
+    height: 72px;
+    border-radius: 10px;
+    background: #205D61;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.hero-faq .breadcrumb {
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+.hero-faq .breadcrumb a {
+    color: #42625B;
+}
+.hero-faq .breadcrumb-item.active {
+    color: #203B3A;
+    font-weight: 700;
+}
+.titulo-faq {
+    color: #203B3A;
+    font-size: 44px;
+    font-weight: 700;
+    margin: 0 0 10px;
+}
+.intro-faq {
+    color: #42625B;
+    font-size: 19px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Acordeón: tarjetas separadas */
+.lista-faq {
+    --bs-accordion-border-color: #CBD8CC;
+    --bs-accordion-border-radius: 12px;
+    --bs-accordion-inner-border-radius: 12px;
+    --bs-accordion-btn-color: #203B3A;
+    --bs-accordion-active-color: #203B3A;
+    --bs-accordion-active-bg: #fff;
+    --bs-accordion-btn-focus-box-shadow: 0 0 0 .2rem rgba(32, 93, 97, .25);
+    --bs-accordion-btn-icon: none;
+    --bs-accordion-btn-active-icon: none;
+    --bs-accordion-btn-icon-transform: none;
+    --bs-accordion-btn-icon-width: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.lista-faq .accordion-item {
+    background: #fff;
+    border: 1px solid #CBD8CC;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.lista-faq .accordion-button {
+    min-height: 60px;
+    padding: 18px 24px;
+    gap: 16px;
+    font-size: 18px;
+    font-weight: 600;
+    box-shadow: none;
+}
+
+/* Círculo con + y − */
+.lista-faq .accordion-button::after {
+    content: "+";
+    height: 32px;
+    border-radius: 50%;
+    background-color: #E5EBE5;
+    color: #205D61;
+    font-size: 20px;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.lista-faq .accordion-button:not(.collapsed)::after {
+    content: "−";
+}
+
+.lista-faq .accordion-body {
+    padding: 0 24px 20px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: #42625B;
+}
+
+/* Franja de abajo */
+.franja-contacto {
+    background: #205D61;
+    border-radius: 12px;
+    padding: 24px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+.franja-contacto strong {
+    font-size: 19px;
+    color: #fff;
+}
+.franja-contacto span span {
+    font-size: 16px;
+    color: #E5EBE5;
+}
+.btn-franja {
+    background: #F0F3ED;
+    color: #205D61;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+}
+.btn-franja:hover {
+    background: #fff;
+    color: #203B3A;
+}

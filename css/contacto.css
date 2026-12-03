@@ -1,0 +1,199 @@
+/************ CONTACTO ************/
+.contenedor-contacto {
+    max-width: 1140px;
+}
+
+/* Parte de arriba */
+.hero-contacto {
+    background: #F0F3ED;
+    padding: 44px 0;
+}
+.hero-contacto .breadcrumb {
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+.hero-contacto .breadcrumb a {
+    color: #42625B;
+}
+.hero-contacto .breadcrumb-item.active {
+    color: #203B3A;
+    font-weight: 700;
+}
+.titulo-contacto {
+    color: #203B3A;
+    font-size: 44px;
+    font-weight: 700;
+    margin: 0 0 10px;
+}
+.intro-contacto {
+    color: #42625B;
+    font-size: 19px;
+    line-height: 1.6;
+    max-width: 720px;
+    margin: 0;
+}
+
+/* Distribución: formulario ancho + columna de 300 px */
+.contacto-layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+}
+.contacto-formulario {
+    flex: 999 1 520px;
+    min-width: 0;
+}
+.contacto-lateral {
+    flex: 1 1 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Tarjetas */
+.tarjeta-contacto {
+    background: #fff;
+    border: 1px solid #CBD8CC;
+    border-radius: 16px;
+    padding: 32px;
+}
+.contacto-lateral .tarjeta-contacto {
+    padding: 28px;
+}
+.subtitulo-contacto {
+    color: #203B3A;
+    font-size: 26px;
+    font-weight: 700;
+    margin: 0 0 6px;
+}
+.contacto-lateral .subtitulo-contacto {
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+.texto-contacto {
+    color: #42625B;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* Campos del formulario */
+.etiqueta-contacto {
+    color: #203B3A;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+.opcional {
+    color: #42625B;
+    font-weight: 400;
+}
+.obligatorio {
+    color: #8A4B2A;
+}
+.campo-contacto {
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid #8FA89B;
+    border-radius: 10px;
+    background-color: #fff;
+    font-size: 16px;
+    color: #203B3A;
+}
+.campo-contacto:focus {
+    border-color: #205D61;
+    box-shadow: 0 0 0 .2rem rgba(32, 93, 97, .2);
+}
+textarea.campo-contacto {
+    min-height: 160px;
+    resize: vertical;
+    line-height: 1.6;
+}
+.tarjeta-contacto .form-text {
+    color: #42625B;
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+/* Botón y mensajes */
+.btn-contacto {
+    min-height: 48px;
+    padding: 12px 24px;
+    border: 0;
+    border-radius: 10px;
+    background: #205D61;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+}
+.btn-contacto:hover,
+.btn-contacto:focus {
+    background: #203B3A;
+    color: #fff;
+}
+.alerta-enviado {
+    background: #DCE9E0;
+    color: #203B3A;
+    border: 0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 16px;
+}
+
+/* Datos de contacto */
+.dato-contacto {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #42625B;
+}
+.dato-contacto + .dato-contacto {
+    margin-top: 20px;
+}
+.dato-contacto strong {
+    color: #203B3A;
+}
+.dato-contacto a {
+    color: #42625B;
+    text-decoration: none;
+}
+.dato-contacto a:hover {
+    color: #205D61;
+    text-decoration: underline;
+}
+.icono-contacto {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #E5EBE5;
+    color: #205D61;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Franja de preguntas frecuentes */
+.franja-faq {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: #205D61;
+    border-radius: 16px;
+    padding: 22px 24px;
+    text-decoration: none;
+}
+.franja-faq strong {
+    color: #fff;
+    font-size: 18px;
+}
+.franja-faq span {
+    color: #E5EBE5;
+    font-size: 15px;
+    line-height: 1.5;
+}
+.franja-faq:hover {
+    background: #203B3A;
+}

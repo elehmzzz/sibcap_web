@@ -35,6 +35,7 @@ function activo($nombreSeccion, $seccion) {
 
     <!-- archivo de estilos -->
     <link href="../css/estilos.css" rel="stylesheet">
+    <link href="../css/acerca.css" rel="stylesheet">
     <!-- Íconos -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>

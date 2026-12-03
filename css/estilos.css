@@ -7,6 +7,11 @@ body {
 .encabezado {
     background-color: #205D61;
 }
+.enlace-activo {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+}
 
 /*********** Botones Iniciar sesión y Regístrate ***********/
 .boton-claro {
