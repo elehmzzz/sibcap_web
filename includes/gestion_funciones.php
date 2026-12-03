@@ -1,0 +1,77 @@
+<?php
+// Funciones sencillas que comparten las páginas de Gestión (privado/).
+
+// Carpeta donde se guardan las portadas (la misma que usa la app: app_sibcap/upload/libros)
+define('CARPETA_PORTADAS', __DIR__ . '/../app_sibcap/upload/libros/');
+// Dirección pública de las portadas (igual que en catalogo.php e index.php)
+define('URL_PORTADAS', 'https://sibcap.com/app_sibcap/');
+
+// Escapa texto para mostrarlo en HTML
+function e($texto) {
+    return htmlspecialchars((string) $texto, ENT_QUOTES, 'UTF-8');
+}
+
+// Ventana de éxito (se muestra abierta al cargar la página)
+function modal_exito($titulo, $texto, $boton, $url) {
+    echo '<div class="gs-modal abierto">';
+    echo '  <div class="gs-modal-caja" role="dialog" aria-modal="true">';
+    echo '    <h2>' . e($titulo) . '</h2>';
+    echo '    <p>' . e($texto) . '</p>';
+    echo '    <div class="gs-modal-botones"><a href="' . e($url) . '" class="gs-btn gs-btn-unico">' . e($boton) . '</a></div>';
+    echo '  </div>';
+    echo '</div>';
+}
+
+// Código de préstamo como se ve en el diseño: P003, P009...
+function codigo_prestamo($id) {
+    return 'P' . str_pad($id, 3, '0', STR_PAD_LEFT);
+}
+
+// Siguiente código de ejemplar sugerido para un libro: LIB005-0003
+function siguiente_folio($conexion, $idLibro) {
+    $stmt = mysqli_prepare($conexion, "SELECT IFNULL(MAX(CAST(SUBSTRING_INDEX(Folio, '-', -1) AS UNSIGNED)), 0) AS ultimo
+                                       FROM ejemplar WHERE Id_Libro = ?");
+    mysqli_stmt_bind_param($stmt, "i", $idLibro);
+    mysqli_stmt_execute($stmt);
+    $ultimo = (int) mysqli_fetch_assoc(mysqli_stmt_get_result($stmt))['ultimo'];
+    return 'LIB' . str_pad($idLibro, 3, '0', STR_PAD_LEFT) . '-' . str_pad($ultimo + 1, 4, '0', STR_PAD_LEFT);
+}
+
+// Guarda la portada subida. Devuelve la ruta para la BD, '' si no subieron nada, o false si hay error.
+function guardar_portada($archivo, &$error) {
+    if (!isset($archivo) || $archivo['error'] === UPLOAD_ERR_NO_FILE) {
+        return '';
+    }
+    if ($archivo['error'] !== UPLOAD_ERR_OK) {
+        $error = 'No se pudo subir la imagen.';
+        return false;
+    }
+    if ($archivo['size'] > 2 * 1024 * 1024) {
+        $error = 'La imagen debe pesar máximo 2 MB.';
+        return false;
+    }
+    $extension = strtolower(pathinfo($archivo['name'], PATHINFO_EXTENSION));
+    if (!in_array($extension, ['jpg', 'jpeg', 'png']) || @getimagesize($archivo['tmp_name']) === false) {
+        $error = 'La portada debe ser una imagen JPG, JPEG o PNG.';
+        return false;
+    }
+    if (!is_dir(CARPETA_PORTADAS)) {
+        mkdir(CARPETA_PORTADAS, 0755, true);
+    }
+    $nombre = 'libro_' . time() . '_' . rand(1000, 9999) . '.' . $extension;
+    if (!move_uploaded_file($archivo['tmp_name'], CARPETA_PORTADAS . $nombre)) {
+        $error = 'No se pudo guardar la imagen en el servidor.';
+        return false;
+    }
+    return 'upload/libros/' . $nombre;
+}
+
+// Borra del servidor una portada que ya no se usa
+function borrar_portada($ruta) {
+    if ($ruta !== null && $ruta !== '') {
+        $archivo = CARPETA_PORTADAS . basename($ruta);
+        if (is_file($archivo)) {
+            unlink($archivo);
+        }
+    }
+}
