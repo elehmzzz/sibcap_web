@@ -155,7 +155,7 @@ sort($municipios);
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label for="nombres" class="form-label registro-label">Nombre(s)</label>
-                            <input type="text" name="nombres" id="nombres" class="form-control campo-login" placeholder="Juan" maxlength="60" required>
+                            <input type="text" name="nombres" id="nombres" class="form-control campo-login solo-letras" placeholder="Juan" maxlength="60" required pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*"title="Solo letras y espacios.">                            
                         </div>
                         <div class="col-md-6">
                             <label for="correo" class="form-label registro-label">Correo electrónico</label>
@@ -163,15 +163,15 @@ sort($municipios);
                         </div>
                         <div class="col-md-6">
                             <label for="apellido_paterno" class="form-label registro-label">Apellido paterno</label>
-                            <input type="text" name="apellido_paterno" id="apellido_paterno" class="form-control campo-login" placeholder="Hernández" maxlength="60" required>
+                            <input type="text" name="apellido_paterno" id="apellido_paterno" class="form-control campo-login solo-letras" placeholder="Hernández" maxlength="60" required pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*"title="Solo letras y espacios.">
                         </div>
                         <div class="col-md-6">
                             <label for="telefono" class="form-label registro-label">Teléfono</label>
-                            <input type="tel" name="telefono" id="telefono" class="form-control campo-login" placeholder="10 dígitos" pattern="[0-9]{10}" maxlength="10">
+                            <input type="tel" name="telefono" id="telefono" class="form-control campo-login" placeholder="10 dígitos" maxlength="10" inputmode="numeric" pattern="[0-9]{10}" title="Escribe 10 dígitos, solo números.">
                         </div>
                         <div class="col-md-6">
                             <label for="apellido_materno" class="form-label registro-label">Apellido materno</label>
-                            <input type="text" name="apellido_materno" id="apellido_materno" class="form-control campo-login" placeholder="Gutiérrez" maxlength="60">
+                            <input type="text" name="apellido_materno" id="apellido_materno" class="form-control campo-login solo-letras" placeholder="Gutiérrez" maxlength="60" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*" title="Solo letras y espacios.">
                         </div>
                         <div class="col-md-6">
                             <label for="fecha_nacimiento" class="form-label registro-label">Fecha de nacimiento</label>
@@ -228,17 +228,18 @@ sort($municipios);
                         <div class="col-md-6">
                             <label for="contrasena" class="form-label registro-label">Contraseña</label>
                             <div class="input-group">
-                                <input type="password" name="contrasena" id="contrasena" class="form-control campo-login" minlength="6" required>
-                                <button class="btn btn-outline-secondary btn-ver" type="button" data-campo="contrasena" aria-label="Mostrar contraseña">
+                                <input type="password" name="contrasena" id="contrasena" class="form-control campo-login" minlength="8" maxlength="72" required pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,72}" title="Mínimo 8 caracteres, con al menos una letra y un número.">                                
+                                    <button class="btn btn-outline-secondary btn-ver" type="button" data-campo="contrasena" aria-label="Mostrar contraseña">
                                     <i class="bi bi-eye"></i>
                                 </button>
                             </div>
+                            <div class="form-text">Mínimo 8 caracteres, con al menos una letra y un número.</div>
                         </div>
                         <div class="w-100"></div>
                         <div class="col-md-6">
                             <label for="confirmar" class="form-label registro-label">Confirmar contraseña</label>
                             <div class="input-group">
-                                <input type="password" name="confirmar" id="confirmar" class="form-control campo-login" minlength="6" required>
+                                <input type="password" name="confirmar" id="confirmar" class="form-control campo-login" minlength="8" maxlength="72" required>
                                 <button class="btn btn-outline-secondary btn-ver" type="button" data-campo="confirmar" aria-label="Mostrar contraseña">
                                     <i class="bi bi-eye"></i>
                                 </button>
@@ -335,5 +336,22 @@ sort($municipios);
             }
         });
     </script>
+    <!-- script para filtrar letras y números -->
+    <script>
+        // Nombres y apellidos: solo letras y espacios
+        document.querySelectorAll('.solo-letras').forEach(function (campo) {
+            campo.addEventListener('input', function () {
+                campo.value = campo.value
+                    .replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g, '')  // quita lo que no sea letra o espacio
+                    .replace(/ {2,}/g, ' ');                   // evita espacios dobles
+            });
+        });
+
+        // Teléfono: solo números
+        document.getElementById('telefono').addEventListener('input', function () {
+            this.value = this.value.replace(/\D/g, '');
+        });
+    </script>
+
 </body>
 </html>
