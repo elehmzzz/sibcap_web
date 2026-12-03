@@ -2,9 +2,9 @@
 $titulo  = 'Panel principal';
 $seccion = 'panel';
 
-include __DIR__ . '../../includes/panel_header.php';
+include __DIR__ . '/../includes/panel_header.php';
 
-require_once __DIR__ . '../../config2/conexion.php';
+require_once __DIR__ . '/../config2/conexion.php';
 
 $lectoresRegistrados = 0;
 $prestamosVigentes   = 0;   // se conecta cuando tengamos la tabla de préstamos
@@ -15,6 +15,10 @@ if ($rol !== 'Lector') {
     $lectoresRegistrados = $res->fetch_assoc()['total'];
 }
 ?>
+
+<?php if (isset($_GET['acceso']) && $_GET['acceso'] === 'denegado'): ?>
+    <div class="alert alert-warning py-2">No puedes ingresar a esa sección porque es solo para el bibliotecario.</div>
+<?php endif; ?>
 
 <?php if ($rol === 'Lector'): ?>
     <h1 class="panel-titulo">Mi panel</h1>
