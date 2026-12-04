@@ -44,6 +44,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    // Situación del lector: préstamos vencidos, multas sin pagar y si ya tiene este libro
+    if ($error === '') {
+        $stmt = mysqli_prepare($conexion, "SELECT IFNULL(SUM(Id_Estatus = 1 AND Vencido = 1), 0) AS vencidos,
+                                                  IFNULL(SUM(Id_Estatus = 3), 0) AS multas,
+                                                  IFNULL(SUM(Id_Estatus = 1 AND Id_Libro = ?), 0) AS mismo_libro
+                                           FROM vista_prestamos WHERE Id_Lector = ?");
+        mysqli_stmt_bind_param($stmt, "ii", $idLibro, $idLector);
+        mysqli_stmt_execute($stmt);
+        $situacion = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+
+        if ($situacion['vencidos'] > 0) {
+            $error = 'El lector tiene un préstamo vencido. Debe devolverlo antes de llevarse otro libro.';
+        } elseif ($situacion['multas'] > 0) {
+            $error = 'El lector tiene una multa pendiente. Debe pagarla antes de llevarse otro libro.';
+        } elseif ($situacion['mismo_libro'] > 0) {
+            $error = 'El lector ya tiene prestado un ejemplar de este libro.';
+        }
+    }
+
     if ($error === '') {
         // El procedimiento revisa disponibilidad, estado del lector y máximo de libros
         try {
@@ -100,7 +119,7 @@ include __DIR__ . '/../includes/panel_header.php';
         <div class="gs-aviso gs-aviso-error"><?= e($error) ?></div>
     <?php endif; ?>
 
-    <form method="POST" action="prestamo_registrar.php" class="pr-form"
+    <form method="POST" action="prestamo_registrar.php" class="pr-form" data-validar novalidate
           data-confirmar="¿Registrar préstamo?"
           data-mensaje="¿Confirmas prestar el ejemplar {id_ejemplar} de {id_libro} a {id_lector}?">
 

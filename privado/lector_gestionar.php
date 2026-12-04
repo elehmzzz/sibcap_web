@@ -52,6 +52,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $nuevoEstado = 'activo';
     }
 
+    if ($error === '' && $nuevoEstado === '') {
+        $error = 'Esa acción no aplica para el estado actual de la cuenta.';
+    }
+
     if ($error === '' && $nuevoEstado !== '') {
         $stmt = mysqli_prepare($conexion, "UPDATE lector SET Estado = ? WHERE Id_Lector = ?");
         mysqli_stmt_bind_param($stmt, "si", $nuevoEstado, $id);

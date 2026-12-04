@@ -15,7 +15,7 @@ require_once __DIR__ . '/../config2/conexion.php';
 require_once __DIR__ . '/../includes/gestion_funciones.php';
 
 // Filtros: texto a buscar y disponibilidad (todos, con, sin)
-$buscar = trim($_GET['buscar'] ?? '');
+$buscar = mb_substr(trim($_GET['buscar'] ?? ''), 0, 100);   // máximo 100 caracteres
 $disponibilidad = $_GET['disponibilidad'] ?? 'todos';
 if ($disponibilidad !== 'con' && $disponibilidad !== 'sin') {
     $disponibilidad = 'todos';
@@ -48,7 +48,7 @@ include __DIR__ . '/../includes/panel_header.php';
     <p class="gs-texto">Consulta los títulos, edita sus datos o gestiona su estado.</p>
 
     <form method="GET" action="libros.php" class="gs-filtros">
-        <input type="search" name="buscar" class="gs-campo gs-buscar" placeholder="Buscar título, autor o ISBN"
+        <input type="search" maxlength="100" name="buscar" class="gs-campo gs-buscar" placeholder="Buscar título, autor o ISBN"
                value="<?= e($buscar) ?>" aria-label="Buscar título, autor o ISBN">
         <select name="disponibilidad" class="gs-campo gs-desplegable gs-select-centro" data-auto aria-label="Disponibilidad">
             <option value="todos">Todos los libros</option>

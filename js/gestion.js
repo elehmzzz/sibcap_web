@@ -226,4 +226,200 @@ document.addEventListener('DOMContentLoaded', function () {
             if (limpio !== campo.value) campo.value = limpio;
         });
     });
+
+    // ---------- 8) Validación de formularios con mensajes debajo de cada campo ----------
+    // Uso: <form data-validar novalidate>. Además de required, pattern, minlength, min, max, etc.:
+    //   data-msg="..."          mensaje cuando el formato no es correcto
+    //   data-igual="id"         debe ser igual a otro campo (confirmar contraseña)
+    //   data-letra-numero       debe llevar al menos una letra y un número
+    //   data-isbn="original"    ISBN-10 o ISBN-13 con dígito verificador correcto (no revisa el ISBN que ya tenía)
+    //   data-max-mb="2"         tamaño máximo del archivo
+    //   data-tipos="jpg,png"    extensiones permitidas del archivo
+    //   data-menor-igual="id"   no puede ser mayor que otro campo (números o fechas)
+    //   data-msg-menor="..."    mensaje para la regla anterior
+    //   data-en-lista="..."     el texto debe ser una de las opciones de su <datalist>
+    //   data-contador           muestra cuántos caracteres lleva (usa maxlength)
+
+    function isbnValido(texto) {
+        var isbn = texto.replace(/[\s-]/g, '').toUpperCase();
+        var suma = 0, i;
+        if (/^[0-9]{9}[0-9X]$/.test(isbn)) {
+            for (i = 0; i < 10; i++) {
+                suma += (isbn[i] === 'X' ? 10 : parseInt(isbn[i], 10)) * (10 - i);
+            }
+            return suma % 11 === 0;
+        }
+        if (/^[0-9]{13}$/.test(isbn)) {
+            for (i = 0; i < 13; i++) {
+                suma += parseInt(isbn[i], 10) * (i % 2 === 0 ? 1 : 3);
+            }
+            return suma % 10 === 0;
+        }
+        return false;
+    }
+
+    // Revisa las reglas extra y las deja como error personalizado del campo
+    function reglasExtra(campo) {
+        var valor = (campo.value || '').trim();
+        var error = '';
+        var otro;
+
+        if (campo.type === 'file' && campo.files && campo.files.length) {
+            var archivo = campo.files[0];
+            var ext = archivo.name.split('.').pop().toLowerCase();
+            if (campo.dataset.tipos && campo.dataset.tipos.split(',').indexOf(ext) === -1) {
+                error = 'El archivo debe ser ' + campo.dataset.tipos.toUpperCase().replace(/,/g, ', ') + '.';
+            } else if (campo.dataset.maxMb && archivo.size > parseFloat(campo.dataset.maxMb) * 1024 * 1024) {
+                error = 'El archivo debe pesar máximo ' + campo.dataset.maxMb + ' MB.';
+            }
+        } else if (valor !== '') {
+            if (campo.dataset.isbn !== undefined && valor.replace(/[\s-]/g, '').toUpperCase() !== campo.dataset.isbn && !isbnValido(valor)) {
+                error = 'El ISBN no es válido. Revisa que los dígitos estén bien escritos.';
+            }
+            if (!error && campo.dataset.enLista !== undefined && campo.list) {
+                var existe = Array.prototype.some.call(campo.list.options, function (op) {
+                    return op.value.toLowerCase() === valor.toLowerCase();
+                });
+                if (!existe) error = campo.dataset.enLista || 'Elige una opción de la lista.';
+            }
+            if (!error && campo.dataset.letraNumero !== undefined && !(/\p{L}/u.test(valor) && /[0-9]/.test(valor))) {
+                error = 'Debe llevar al menos una letra y un número.';
+            }
+            if (!error && campo.dataset.igual) {
+                otro = document.getElementById(campo.dataset.igual);
+                if (otro && otro.value !== campo.value) error = campo.dataset.msgIgual || 'No coincide.';
+            }
+            if (!error && campo.dataset.menorIgual) {
+                otro = document.getElementById(campo.dataset.menorIgual);
+                if (otro && otro.value !== '') {
+                    var a = campo.value, b = otro.value;
+                    var mayor = (campo.type === 'number') ? parseFloat(a) > parseFloat(b) : a > b;
+                    if (mayor) error = campo.dataset.msgMenor || 'El valor es mayor de lo permitido.';
+                }
+            }
+        }
+
+        if (campo.dataset.reglas === '1' || error) {
+            campo.dataset.reglas = '1';     // este campo usa reglas extra
+            campo.setCustomValidity(error);
+        }
+    }
+
+    // Mensaje en español según lo que falle
+    function mensajeDe(campo) {
+        var v = campo.validity;
+        var vacio = (campo.type !== 'file' && campo.type !== 'checkbox' && campo.type !== 'radio' && campo.value.trim() === '');
+        if (campo.required && (v.valueMissing || vacio)) {
+            if (campo.tagName === 'SELECT' || campo.closest('.gs-buscador')) return 'Selecciona una opción.';
+            return 'Este campo es obligatorio.';
+        }
+        if (v.badInput) return 'Escribe un número válido.';
+        if (v.typeMismatch) return campo.type === 'email' ? 'Escribe un correo válido, por ejemplo nombre@correo.com.' : 'El formato no es válido.';
+        if (v.patternMismatch) return campo.dataset.msg || campo.title || 'El formato no es válido.';
+        if (v.tooShort) return 'Debe tener al menos ' + campo.minLength + ' caracteres.';
+        if (v.tooLong) return 'Debe tener máximo ' + campo.maxLength + ' caracteres.';
+        if (v.rangeUnderflow || v.rangeOverflow) {
+            if (campo.min !== '' && campo.max !== '') return 'Escribe un valor de ' + campo.min + ' a ' + campo.max + '.';
+            return v.rangeUnderflow ? 'El valor mínimo es ' + campo.min + '.' : 'El valor máximo es ' + campo.max + '.';
+        }
+        if (v.stepMismatch) return (campo.step === '1' || campo.step === '') ? 'Escribe un número entero.' : 'Usa máximo 2 decimales.';
+        if (v.customError) return campo.validationMessage;
+        return '';
+    }
+
+    // Lugar donde se pone el mensaje (debajo del campo o de su caja)
+    function cajaDe(campo) {
+        return campo.closest('.gs-campo-dinero, .gs-buscador') || campo;
+    }
+
+    function mostrarError(campo, texto) {
+        var caja = cajaDe(campo);
+        var aviso = caja.nextElementSibling;
+        if (!aviso || !aviso.classList.contains('gs-error-campo')) {
+            aviso = document.createElement('div');
+            aviso.className = 'gs-error-campo';
+            aviso.setAttribute('role', 'alert');
+            caja.insertAdjacentElement('afterend', aviso);
+        }
+        aviso.textContent = texto;
+        caja.classList.add('invalido');
+        campo.setAttribute('aria-invalid', 'true');
+    }
+
+    function quitarError(campo) {
+        var caja = cajaDe(campo);
+        var aviso = caja.nextElementSibling;
+        if (aviso && aviso.classList.contains('gs-error-campo')) aviso.remove();
+        caja.classList.remove('invalido');
+        campo.removeAttribute('aria-invalid');
+    }
+
+    function validarCampo(campo) {
+        if (!campo.willValidate || campo.type === 'hidden' || campo.type === 'submit' || campo.type === 'button') return true;
+        if (campo.hidden && campo.type !== 'file') return true;      // ej. el <select> oculto del buscador
+        if (campo.type === 'file' && campo.hidden && !(campo.dataset.maxMb || campo.dataset.tipos)) return true;
+        reglasExtra(campo);
+        var texto = mensajeDe(campo);
+        if (texto) {
+            mostrarError(campo, texto);
+            return false;
+        }
+        quitarError(campo);
+        return true;
+    }
+
+    // Se revisa antes que la ventana de confirmación (fase de captura)
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form.hasAttribute || !form.hasAttribute('data-validar') || form.dataset.confirmado === '1') return;
+        var primero = null;
+        Array.prototype.forEach.call(form.elements, function (campo) {
+            if (!validarCampo(campo) && !primero) primero = campo;
+        });
+        if (primero) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            var foco = (primero.type === 'file' && primero.hidden) ? form.querySelector('[data-elegir-portada]') : primero;
+            if (foco) foco.focus();
+        }
+    }, true);
+
+    document.querySelectorAll('form[data-validar]').forEach(function (form) {
+        Array.prototype.forEach.call(form.elements, function (campo) {
+            // Al escribir se quita el error en cuanto el dato ya es correcto
+            campo.addEventListener('input', function () {
+                if (campo.getAttribute('aria-invalid') === 'true' || cajaDe(campo).classList.contains('invalido')) validarCampo(campo);
+            });
+            // Al salir del campo se revisa si ya escribió algo
+            campo.addEventListener('blur', function () {
+                if (campo.value !== '' && campo.type !== 'file') validarCampo(campo);
+            });
+            campo.addEventListener('change', function () {
+                if (campo.type === 'file' || campo.tagName === 'SELECT') validarCampo(campo);
+                // Si cambia un campo del que depende otro (confirmar, hasta), se revisa el otro
+                form.querySelectorAll('[data-igual="' + campo.id + '"], [data-menor-igual="' + campo.id + '"]').forEach(function (dep) {
+                    if (dep.value !== '') validarCampo(dep);
+                });
+            });
+        });
+    });
+
+    // Contador de caracteres (descripción del libro)
+    document.querySelectorAll('[data-contador]').forEach(function (campo) {
+        var contador = document.createElement('div');
+        contador.className = 'gs-contador';
+        campo.insertAdjacentElement('afterend', contador);
+        function contar() { contador.textContent = campo.value.length + ' / ' + campo.maxLength; }
+        campo.addEventListener('input', contar);
+        contar();
+    });
+
+    // Los códigos de ejemplar se escriben en mayúsculas
+    document.querySelectorAll('[data-mayusculas]').forEach(function (campo) {
+        campo.addEventListener('input', function () {
+            var pos = campo.selectionStart;
+            campo.value = campo.value.toUpperCase();
+            campo.setSelectionRange(pos, pos);
+        });
+    });
 });

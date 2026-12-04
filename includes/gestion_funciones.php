@@ -75,3 +75,49 @@ function borrar_portada($ruta) {
         }
     }
 }
+
+// ---------- Validaciones que usan varias páginas ----------
+
+// ISBN-10 o ISBN-13 con dígito verificador correcto (acepta guiones y espacios)
+function isbn_valido($texto) {
+    $isbn = strtoupper(preg_replace('/[\s-]/', '', $texto));
+    $suma = 0;
+    if (preg_match('/^[0-9]{9}[0-9X]$/', $isbn)) {
+        for ($i = 0; $i < 10; $i++) {
+            $digito = ($isbn[$i] === 'X') ? 10 : (int) $isbn[$i];
+            $suma += $digito * (10 - $i);
+        }
+        return $suma % 11 === 0;
+    }
+    if (preg_match('/^[0-9]{13}$/', $isbn)) {
+        for ($i = 0; $i < 13; $i++) {
+            $suma += (int) $isbn[$i] * ($i % 2 === 0 ? 1 : 3);
+        }
+        return $suma % 10 === 0;
+    }
+    return false;
+}
+
+// Fecha real con formato AAAA-MM-DD (rechaza 2026-02-30)
+function fecha_valida($texto) {
+    $fecha = DateTime::createFromFormat('!Y-m-d', $texto);
+    return $fecha !== false && $fecha->format('Y-m-d') === $texto;
+}
+
+// Solo letras (con acentos) y espacios
+function solo_letras($texto) {
+    return preg_match('/^[\p{L} ]+$/u', $texto) === 1;
+}
+
+// Cuenta letras (para pedir que un nombre no sea solo signos)
+function cuenta_letras($texto) {
+    return preg_match_all('/\p{L}/u', $texto);
+}
+
+// Revisa que un id exista en una tabla (ej. existe_id($conexion, 'categoria', 'Id_Categoria', 3))
+function existe_id($conexion, $tabla, $columna, $id) {
+    $stmt = mysqli_prepare($conexion, "SELECT 1 FROM $tabla WHERE $columna = ?");
+    mysqli_stmt_bind_param($stmt, "i", $id);
+    mysqli_stmt_execute($stmt);
+    return mysqli_num_rows(mysqli_stmt_get_result($stmt)) > 0;
+}

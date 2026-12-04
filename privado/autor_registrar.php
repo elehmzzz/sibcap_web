@@ -28,8 +28,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (count($partes) === 0) {
         $error = 'Escribe el nombre del autor.';
-    } elseif (mb_strlen($nombreCompleto) > 150) {
-        $error = 'El nombre es demasiado largo.';
+    } elseif (mb_strlen($nombreCompleto) < 3 || mb_strlen($nombreCompleto) > 150) {
+        $error = 'El nombre debe tener de 3 a 150 caracteres.';
+    } elseif (!preg_match("/^[\p{L} .'\-]+$/u", $nombreCompleto)) {
+        $error = 'El nombre solo puede llevar letras, espacios, punto, guion o apóstrofo.';
+    } elseif (cuenta_letras($nombreCompleto) < 2) {
+        $error = 'Escribe un nombre de autor real.';
     } else {
         if (count($partes) === 1) {
             $nombres = $partes[0];
@@ -45,12 +49,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $nombres = implode(' ', $partes);
         }
 
+        // Cada parte se guarda en una columna de máximo 50 caracteres
+        if (mb_strlen($nombres) > 50 || mb_strlen($paterno) > 50 || mb_strlen((string) $materno) > 50) {
+            $error = 'Cada parte del nombre debe tener máximo 50 caracteres.';
+        }
+
         // ¿Ya existe un autor con ese mismo nombre completo?
         $stmt = mysqli_prepare($conexion, "SELECT Id_Autor FROM autor
                                            WHERE CONCAT_WS(' ', NULLIF(Nombres, ''), NULLIF(Apellido_Paterno, ''), NULLIF(Apellido_Materno, '')) = ?");
         mysqli_stmt_bind_param($stmt, "s", $nombreCompleto);
         mysqli_stmt_execute($stmt);
-        if (mysqli_num_rows(mysqli_stmt_get_result($stmt)) > 0) {
+        if ($error === '' && mysqli_num_rows(mysqli_stmt_get_result($stmt)) > 0) {
             $error = 'Ese autor ya está registrado.';
         }
     }
@@ -79,11 +88,11 @@ include __DIR__ . '/../includes/panel_header.php';
         <div class="gs-aviso gs-aviso-error"><?= e($error) ?></div>
     <?php endif; ?>
 
-    <form method="POST" action="autor_registrar.php<?= $extra ?>" class="gs-tarjeta gs-tarjeta-simple"
+    <form method="POST" action="autor_registrar.php<?= $extra ?>" class="gs-tarjeta gs-tarjeta-simple" data-validar novalidate
           data-confirmar="¿Registrar autor?"
           data-mensaje="¿Confirmas que deseas guardar este nuevo registro de autor en el sistema?">
         <label for="nombre" class="gs-etiqueta">Nombre de autor</label>
-        <input type="text" name="nombre" id="nombre" class="gs-campo" placeholder="Escribe el nombre" maxlength="150"
+        <input type="text" name="nombre" id="nombre" class="gs-campo" placeholder="Escribe el nombre" minlength="3" maxlength="150" pattern="[\p{L} .'\-]+" data-msg="Solo letras, espacios, punto, guion o apóstrofo."
                value="<?= e($_POST['nombre'] ?? '') ?>" required>
         <div class="text-end mt-5">
             <button type="submit" class="gs-btn gs-btn-ancho">Guardar autor</button>

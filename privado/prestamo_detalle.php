@@ -58,6 +58,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } catch (mysqli_sql_exception $ex) {
         $error = 'No se pudo completar la operación. Recarga la página e inténtalo de nuevo.';
     }
+
+    // Acciones que ya no aplican (por ejemplo, si otra persona lo finalizó antes)
+    if ($error === '') {
+        if ($accion === 'finalizar') {
+            $error = 'Este préstamo ya fue finalizado.';
+        } elseif ($accion === 'pagar') {
+            $error = 'Este préstamo no tiene una multa pendiente de pago.';
+        } else {
+            $error = 'Acción no válida.';
+        }
+    }
 }
 
 // Estado que se muestra
