@@ -14,9 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $telefono         = trim($_POST['telefono'] ?? '');
     $correo           = trim($_POST['correo'] ?? '');
     $fecha_nacimiento = $_POST['fecha_nacimiento'] ?? '';
-    $municipio        = trim($_POST['municipio'] ?? '');
-    $colonia          = trim($_POST['colonia'] ?? '');
-    $cp               = trim($_POST['cp'] ?? '');
+    $id_cp            = (int) ($_POST['id_cp'] ?? 0);
     $nombre_usuario   = trim($_POST['nombre_usuario'] ?? '');
     $contrasena       = $_POST['contrasena'] ?? '';
     $confirmar        = $_POST['confirmar'] ?? '';
@@ -27,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // 2) Validar
     if ($nombres === '' || $apellido_paterno === '' || $correo === '' || $fecha_nacimiento === ''
-        || $municipio === '' || $colonia === '' || $cp === '' || $nombre_usuario === '' || $contrasena === '') {
+        || $id_cp === 0 || $nombre_usuario === '' || $contrasena === '') {
         $error = 'Llena todos los campos obligatorios.';
     } elseif (!preg_match('/^[\p{L} ]+$/u', $nombres) || !preg_match('/^[\p{L} ]+$/u', $apellido_paterno)
               || ($apellido_materno !== null && !preg_match('/^[\p{L} ]+$/u', $apellido_materno))) {
@@ -36,8 +34,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'El correo electrónico no es válido.';
     } elseif ($telefono !== null && !preg_match('/^[0-9]{10}$/', $telefono)) {
         $error = 'El teléfono debe tener 10 dígitos.';
-    } elseif (!preg_match('/^[0-9]{5}$/', $cp)) {
-        $error = 'El código postal debe tener 5 dígitos.';
     } elseif (!DateTime::createFromFormat('Y-m-d', $fecha_nacimiento) || $fecha_nacimiento > date('Y-m-d')) {
         $error = 'La fecha de nacimiento no es válida.';
     } elseif (strlen($contrasena) < 6) {
@@ -74,6 +70,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->close();
     }
 
+    // 4b) Obtener CP, colonia y municipio desde el catálogo
+    if ($error === '') {
+        $stmt = $conexion->prepare("SELECT cp, colonia, municipio FROM codigo_postal WHERE id_cp = ?");
+        $stmt->bind_param('i', $id_cp);
+        $stmt->execute();
+        $ubicacion = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if ($ubicacion === null) {
+            $error = 'Selecciona una colonia o localidad válida.';
+        } else {
+            $cp        = $ubicacion['cp'];
+            $colonia   = $ubicacion['colonia'];
+            $municipio = $ubicacion['municipio'];
+        }
+    }
+
     // 5) Guardar
     if ($error === '') {
         // Hashear la contraseña ANTES de guardarla
@@ -94,6 +107,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 }
+
+// Catálogo de ubicaciones para el formulario
+$ubicaciones = $conexion
+    ->query("SELECT id_cp, cp, colonia, municipio FROM codigo_postal ORDER BY colonia")
+    ->fetch_all(MYSQLI_ASSOC);
+
+// Lista de municipios sin repetir, en orden alfabético
+$municipios = array_unique(array_column($ubicaciones, 'municipio'));
+sort($municipios);
+
+
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -134,7 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label for="nombres" class="form-label registro-label">Nombre(s)</label>
-                            <input type="text" name="nombres" id="nombres" class="form-control campo-login" pattern="[\p{L} ]+" title="Solo letras" data-solo="letras" placeholder="Juan Pérez" maxlength="60" required>
+                            <input type="text" name="nombres" id="nombres" class="form-control campo-login solo-letras" placeholder="Juan" maxlength="60" required pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*"title="Solo letras y espacios.">                            
                         </div>
                         <div class="col-md-6">
                             <label for="correo" class="form-label registro-label">Correo electrónico</label>
@@ -142,15 +166,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                         <div class="col-md-6">
                             <label for="apellido_paterno" class="form-label registro-label">Apellido paterno</label>
-                            <input type="text" name="apellido_paterno" id="apellido_paterno" class="form-control campo-login" pattern="[\p{L} ]+" title="Solo letras" data-solo="letras" placeholder="Hernández" maxlength="60" required>
+                            <input type="text" name="apellido_paterno" id="apellido_paterno" class="form-control campo-login solo-letras" placeholder="Hernández" maxlength="60" required pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*"title="Solo letras y espacios.">
                         </div>
                         <div class="col-md-6">
                             <label for="telefono" class="form-label registro-label">Teléfono</label>
-                            <input type="tel" name="telefono" id="telefono" class="form-control campo-login" inputmode="numeric" title="Solo 10 números" data-solo="numeros" placeholder="10 dígitos" pattern="[0-9]{10}" maxlength="10">
+                            <input type="tel" name="telefono" id="telefono" class="form-control campo-login" placeholder="10 dígitos" maxlength="10" inputmode="numeric" pattern="[0-9]{10}" title="Escribe 10 dígitos, solo números.">
                         </div>
                         <div class="col-md-6">
                             <label for="apellido_materno" class="form-label registro-label">Apellido materno</label>
-                            <input type="text" name="apellido_materno" id="apellido_materno" class="form-control campo-login" pattern="[\p{L} ]+" title="Solo letras" data-solo="letras" placeholder="Gutiérrez" maxlength="60">
+                            <input type="text" name="apellido_materno" id="apellido_materno" class="form-control campo-login solo-letras" placeholder="Gutiérrez" maxlength="60" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*" title="Solo letras y espacios.">
                         </div>
                         <div class="col-md-6">
                             <label for="fecha_nacimiento" class="form-label registro-label">Fecha de nacimiento</label>
@@ -163,17 +187,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <p class="registro-seccion">Datos de tu ubicación</p>
                 <div class="registro-grupo mb-4">
                     <div class="row g-3">
-                        <div class="col-md-6">
-                            <label for="municipio" class="form-label registro-label">Municipio</label>
-                            <input type="text" name="municipio" id="municipio" class="form-control campo-login" placeholder="Huejutla" maxlength="60" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="colonia" class="form-label registro-label">Colonia</label>
-                            <input type="text" name="colonia" id="colonia" class="form-control campo-login" placeholder="Providencia" maxlength="60" required>
-                        </div>
-                        <div class="col-md-6">
+                        <div class="col-md-3">
                             <label for="cp" class="form-label registro-label">CP</label>
-                            <input type="text" name="cp" id="cp" class="form-control campo-login" inputmode="numeric" data-solo="numeros" placeholder="Ej. 43000" pattern="[0-9]{5}" maxlength="5" required>
+                            <input type="text" id="cp" class="form-control campo-login" placeholder="Ej. 43000"
+                                   inputmode="numeric" pattern="[0-9]{5}" maxlength="5">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="municipio" class="form-label registro-label">Municipio</label>
+                            <select id="municipio" class="form-select campo-login">
+                                <option value="">Selecciona tu municipio</option>
+                                    <?php foreach ($municipios as $m): ?>
+                                        <option value="<?= htmlspecialchars($m) ?>"><?= htmlspecialchars($m) ?></option>
+                                    <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label for="colonia" class="form-label registro-label">Colonia / Localidad</label>
+                            <select name="id_cp" id="colonia" class="form-select campo-login" required>
+                                <option value="">Primero escribe tu CP o elige tu municipio</option>
+                            </select>
+                            <div id="aviso-cp" class="form-text text-danger"></div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-text">
+                                ¿No sabes tu código postal? Elige tu municipio y tu colonia o localidad, y se llenará solo.
+                            </div>
+                            <div class="form-text">
+                                Fuente de códigos postales: Catálogo Nacional de Códigos Postales, Correos de México.
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -187,20 +228,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <input type="text" name="nombre_usuario" id="nombre_usuario" class="form-control campo-login" placeholder="Ej. Juanito123" maxlength="50" required>
                         </div>
                         <div class="w-100"></div>
-                        <div class="col-md-6">                        
+                        <div class="col-md-6">
                             <label for="contrasena" class="form-label registro-label">Contraseña</label>
                             <div class="input-group">
-                                <input type="password" name="contrasena" id="contrasena" class="form-control campo-login" minlength="6" required>
-                                <button class="btn btn-outline-secondary btn-ver" type="button" data-campo="contrasena" aria-label="Mostrar contraseña">
+                                <input type="password" name="contrasena" id="contrasena" class="form-control campo-login" minlength="8" maxlength="72" required pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,72}" title="Mínimo 8 caracteres, con al menos una letra y un número.">                                
+                                    <button class="btn btn-outline-secondary btn-ver" type="button" data-campo="contrasena" aria-label="Mostrar contraseña">
                                     <i class="bi bi-eye"></i>
                                 </button>
                             </div>
+                            <div class="form-text">Mínimo 8 caracteres, con al menos una letra y un número.</div>
                         </div>
                         <div class="w-100"></div>
                         <div class="col-md-6">
                             <label for="confirmar" class="form-label registro-label">Confirmar contraseña</label>
                             <div class="input-group">
-                                <input type="password" name="confirmar" id="confirmar" class="form-control campo-login" minlength="6" required>
+                                <input type="password" name="confirmar" id="confirmar" class="form-control campo-login" minlength="8" maxlength="72" required>
                                 <button class="btn btn-outline-secondary btn-ver" type="button" data-campo="confirmar" aria-label="Mostrar contraseña">
                                     <i class="bi bi-eye"></i>
                                 </button>
@@ -225,8 +267,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <!-- Bootstrap JS ONLINE -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- script para ver las contraseñas y filtrar campos -->
+
+    <!-- script para ver las contraseñas -->
     <script>
         document.querySelectorAll('.btn-ver').forEach(function (boton) {
             boton.addEventListener('click', function () {
@@ -247,6 +289,79 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 const limpio = campo.value.replace(quitar, '');
                 if (limpio !== campo.value) campo.value = limpio;
             });
+        });
+    </script>
+    <!-- script para CP, municipio y colonia -->
+    <script>
+        const ubicaciones = <?= json_encode($ubicaciones, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
+
+        const inputCp = document.getElementById('cp');
+        const selMun  = document.getElementById('municipio');
+        const selCol  = document.getElementById('colonia');
+        const avisoCp = document.getElementById('aviso-cp');
+
+        // Llena el select de colonias con una lista de filas
+        function llenarColonias(lista) {
+            selCol.innerHTML = '';
+            selCol.add(new Option(
+                lista.length ? 'Selecciona tu colonia o localidad' : 'Primero escribe tu CP o elige tu municipio', ''
+            ));
+            lista.forEach(function (u) {
+                const op = new Option(u.colonia + ' — ' + u.cp, u.id_cp);
+                op.dataset.cp = u.cp;
+                op.dataset.municipio = u.municipio;
+                selCol.add(op);
+            });
+        }
+
+        // Forma A: el lector escribe el CP
+        inputCp.addEventListener('input', function () {
+            inputCp.value = inputCp.value.replace(/\D/g, '');   // solo números
+            avisoCp.textContent = '';
+            selMun.value = '';
+            llenarColonias([]);
+
+            if (inputCp.value.length < 5) return;               // espera los 5 dígitos
+
+            const lista = ubicaciones.filter(u => u.cp === inputCp.value);
+            if (lista.length === 0) {
+                avisoCp.textContent = 'Ese código postal no está disponible.';
+                return;
+            }
+            selMun.value = lista[0].municipio;
+            llenarColonias(lista);
+        });
+
+        // Forma B: el lector elige el municipio
+        selMun.addEventListener('change', function () {
+            inputCp.value = '';
+            avisoCp.textContent = '';
+            llenarColonias(ubicaciones.filter(u => u.municipio === selMun.value));
+        });
+
+        // Al elegir la colonia se rellenan CP y municipio
+        selCol.addEventListener('change', function () {
+            const op = selCol.selectedOptions[0];
+            if (op.value) {
+                inputCp.value = op.dataset.cp;
+                selMun.value  = op.dataset.municipio;
+            }
+        });
+    </script>
+    <!-- script para filtrar letras y números -->
+    <script>
+        // Nombres y apellidos: solo letras y espacios
+        document.querySelectorAll('.solo-letras').forEach(function (campo) {
+            campo.addEventListener('input', function () {
+                campo.value = campo.value
+                    .replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g, '')  // quita lo que no sea letra o espacio
+                    .replace(/ {2,}/g, ' ');                   // evita espacios dobles
+            });
+        });
+
+        // Teléfono: solo números
+        document.getElementById('telefono').addEventListener('input', function () {
+            this.value = this.value.replace(/\D/g, '');
         });
     </script>
 
