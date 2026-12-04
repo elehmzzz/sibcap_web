@@ -14,7 +14,7 @@ if ($_SESSION['rol'] !== 'Administrador') {
 require_once __DIR__ . '/../config2/conexion.php';
 require_once __DIR__ . '/../includes/gestion_funciones.php';
 
-$buscar = trim($_GET['buscar'] ?? '');
+$buscar = mb_substr(trim($_GET['buscar'] ?? ''), 0, 100);   // máximo 100 caracteres
 $estado = $_GET['estado'] ?? 'todos';      // todos, activo, inactivo (bloqueado o baja)
 if ($estado !== 'activo' && $estado !== 'inactivo') {
     $estado = 'todos';
@@ -53,7 +53,7 @@ include __DIR__ . '/../includes/panel_header.php';
     <form method="GET" action="lectores.php" class="row g-4 mb-4">
         <div class="col-md-7">
             <label for="buscar" class="gs-etiqueta">Buscar lector</label>
-            <input type="search" name="buscar" id="buscar" class="gs-campo" placeholder="Buscar por nombre o usuario..." value="<?= e($buscar) ?>">
+            <input type="search" maxlength="100" name="buscar" id="buscar" class="gs-campo" placeholder="Buscar por nombre o usuario..." value="<?= e($buscar) ?>">
         </div>
         <div class="col-md-5">
             <label for="estado" class="gs-etiqueta">Filtrar por estado</label>

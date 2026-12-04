@@ -21,7 +21,7 @@ $conteo = mysqli_fetch_assoc(mysqli_query($conexion, "SELECT COUNT(*) AS registr
                                                        FROM vista_prestamos"));
 
 // Filtros
-$buscar = trim($_GET['buscar'] ?? '');
+$buscar = mb_substr(trim($_GET['buscar'] ?? ''), 0, 100);   // máximo 100 caracteres
 $estado = $_GET['estado'] ?? 'todos';
 if ($estado !== 'vigente' && $estado !== 'vencido') {
     $estado = 'todos';
@@ -32,10 +32,18 @@ $tipoFecha    = ($_GET['tipo_fecha'] ?? '') === 'limite' ? 'limite' : 'prestamo'
 $columnaFecha = ($tipoFecha === 'limite') ? 'Fecha_Devolucion' : 'Fecha_Prestamo';
 $desde = $_GET['desde'] ?? '';
 $hasta = $_GET['hasta'] ?? '';
-if (!DateTime::createFromFormat('Y-m-d', $desde)) {
+$errorFecha = '';
+if ($desde !== '' && !fecha_valida($desde)) {
+    $errorFecha = 'La fecha "Desde" no es válida.';
     $desde = '';
 }
-if (!DateTime::createFromFormat('Y-m-d', $hasta)) {
+if ($hasta !== '' && !fecha_valida($hasta)) {
+    $errorFecha = 'La fecha "Hasta" no es válida.';
+    $hasta = '';
+}
+if ($desde !== '' && $hasta !== '' && $desde > $hasta) {
+    $errorFecha = 'La fecha "Desde" no puede ser después de la fecha "Hasta". Se muestran todos los préstamos.';
+    $desde = '';
     $hasta = '';
 }
 
@@ -78,11 +86,15 @@ include __DIR__ . '/../includes/panel_header.php';
             <a href="prestamo_registrar.php" class="gs-btn">+ Registrar préstamo</a>
         </div>
 
-        <form method="GET" action="prestamos.php">
+        <?php if ($errorFecha): ?>
+            <div class="gs-aviso gs-aviso-error"><?= e($errorFecha) ?></div>
+        <?php endif; ?>
+
+        <form method="GET" action="prestamos.php" data-validar novalidate>
             <div class="pr-filtros">
                 <div>
                     <label for="buscar" class="gs-etiqueta">Buscar préstamo</label>
-                    <input type="search" name="buscar" id="buscar" class="pr-campo" placeholder="Lector, libro o ID" value="<?= e($buscar) ?>">
+                    <input type="search" maxlength="100" name="buscar" id="buscar" class="pr-campo" placeholder="Lector, libro o ID" value="<?= e($buscar) ?>">
                 </div>
                 <div>
                     <label for="estado" class="gs-etiqueta">Estado</label>
@@ -103,11 +115,12 @@ include __DIR__ . '/../includes/panel_header.php';
                 </div>
                 <div>
                     <label for="desde" class="gs-etiqueta">Desde</label>
-                    <input type="date" name="desde" id="desde" class="pr-campo" value="<?= $desde ?>">
+                    <input type="date" name="desde" id="desde" class="pr-campo" min="2000-01-01" max="2100-12-31" value="<?= $desde ?>"
+                           data-menor-igual="hasta" data-msg-menor="Debe ser antes o igual que la fecha Hasta.">
                 </div>
                 <div>
                     <label for="hasta" class="gs-etiqueta">Hasta</label>
-                    <input type="date" name="hasta" id="hasta" class="pr-campo" value="<?= $hasta ?>">
+                    <input type="date" name="hasta" id="hasta" class="pr-campo" min="2000-01-01" max="2100-12-31" value="<?= $hasta ?>">
                 </div>
                 <button type="submit" class="gs-btn">Filtrar</button>
                 <a href="prestamos.php" class="gs-btn gs-btn-borde">Limpiar</a>

@@ -17,9 +17,9 @@ require_once __DIR__ . '/../includes/gestion_funciones.php';
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nombres   = trim($_POST['nombres'] ?? '');
-    $paterno   = trim($_POST['apellido_paterno'] ?? '');
-    $materno   = trim($_POST['apellido_materno'] ?? '');
+    $nombres   = trim(preg_replace('/\s+/', ' ', $_POST['nombres'] ?? ''));
+    $paterno   = trim(preg_replace('/\s+/', ' ', $_POST['apellido_paterno'] ?? ''));
+    $materno   = trim(preg_replace('/\s+/', ' ', $_POST['apellido_materno'] ?? ''));
     $telefono  = trim($_POST['telefono'] ?? '');
     $correo    = trim($_POST['correo'] ?? '');
     $usuario   = trim($_POST['usuario'] ?? '');
@@ -29,14 +29,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($nombres === '' || $paterno === '' || $correo === '' || $usuario === '' || $clave === '') {
         $error = 'Llena los campos obligatorios: nombre(s), apellido paterno, correo, contraseña y usuario.';
-    } elseif (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+    } elseif (!solo_letras($nombres) || !solo_letras($paterno) || ($materno !== '' && !solo_letras($materno))) {
+        $error = 'El nombre y los apellidos solo pueden llevar letras.';
+    } elseif (mb_strlen($nombres) < 2 || mb_strlen($paterno) < 2 || ($materno !== '' && mb_strlen($materno) < 2)) {
+        $error = 'El nombre y los apellidos deben tener al menos 2 letras.';
+    } elseif (mb_strlen($nombres) > 50 || mb_strlen($paterno) > 50 || mb_strlen($materno) > 50) {
+        $error = 'El nombre y cada apellido deben tener máximo 50 caracteres.';
+    } elseif (mb_strlen($correo) > 100 || !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
         $error = 'El correo electrónico no es válido.';
     } elseif ($telefono !== '' && !preg_match('/^[0-9]{10}$/', $telefono)) {
         $error = 'El teléfono debe tener 10 dígitos.';
     } elseif (!preg_match('/^[A-Za-z0-9._-]{4,50}$/', $usuario)) {
         $error = 'El usuario debe tener de 4 a 50 caracteres (letras, números, punto, guion o guion bajo).';
-    } elseif (strlen($clave) < 6) {
-        $error = 'La contraseña debe tener al menos 6 caracteres.';
+    } elseif (strlen($clave) < 6 || strlen($clave) > 72) {
+        $error = 'La contraseña debe tener de 6 a 72 caracteres.';
+    } elseif (!preg_match('/\p{L}/u', $clave) || !preg_match('/[0-9]/', $clave)) {
+        $error = 'La contraseña debe llevar al menos una letra y un número.';
+    } elseif (preg_match('/\s/', $clave)) {
+        $error = 'La contraseña no puede llevar espacios.';
     } elseif ($clave !== $confirmar) {
         $error = 'Las contraseñas no coinciden.';
     } elseif ($tipo !== 1 && $tipo !== 2) {
@@ -88,25 +98,25 @@ include __DIR__ . '/../includes/panel_header.php';
         <div class="gs-aviso gs-aviso-error"><?= e($error) ?></div>
     <?php endif; ?>
 
-    <form method="POST" action="personal_registrar.php" class="gs-tarjeta py-4"
+    <form method="POST" action="personal_registrar.php" class="gs-tarjeta py-4" data-validar novalidate
           data-confirmar="¿Registrar personal?"
           data-mensaje="¿Confirmas crear la cuenta del trabajador con el tipo de permiso seleccionado?">
         <div class="gs-rejilla-2 mb-3">
             <div>
                 <label for="nombres" class="gs-etiqueta">Nombre(s)</label>
-                <input type="text" name="nombres" id="nombres" class="gs-campo" placeholder="Nombre(s)" maxlength="50" value="<?= e($_POST['nombres'] ?? '') ?>" required>
+                <input type="text" name="nombres" id="nombres" class="gs-campo" placeholder="Nombre(s)" minlength="2" maxlength="50" pattern="[\p{L} ]+" data-solo="letras" data-msg="Solo letras." value="<?= e($_POST['nombres'] ?? '') ?>" required>
             </div>
             <div>
                 <label for="apellido_paterno" class="gs-etiqueta">Apellido paterno</label>
-                <input type="text" name="apellido_paterno" id="apellido_paterno" class="gs-campo" placeholder="Apellido paterno" maxlength="50" value="<?= e($_POST['apellido_paterno'] ?? '') ?>" required>
+                <input type="text" name="apellido_paterno" id="apellido_paterno" class="gs-campo" placeholder="Apellido paterno" minlength="2" maxlength="50" pattern="[\p{L} ]+" data-solo="letras" data-msg="Solo letras." value="<?= e($_POST['apellido_paterno'] ?? '') ?>" required>
             </div>
             <div>
                 <label for="apellido_materno" class="gs-etiqueta">Apellido materno</label>
-                <input type="text" name="apellido_materno" id="apellido_materno" class="gs-campo" placeholder="Apellido materno" maxlength="50" value="<?= e($_POST['apellido_materno'] ?? '') ?>">
+                <input type="text" name="apellido_materno" id="apellido_materno" class="gs-campo" placeholder="Apellido materno" minlength="2" maxlength="50" pattern="[\p{L} ]+" data-solo="letras" data-msg="Solo letras." value="<?= e($_POST['apellido_materno'] ?? '') ?>">
             </div>
             <div>
                 <label for="telefono" class="gs-etiqueta">Teléfono</label>
-                <input type="tel" name="telefono" id="telefono" class="gs-campo" placeholder="Teléfono" maxlength="10" pattern="[0-9]{10}" value="<?= e($_POST['telefono'] ?? '') ?>">
+                <input type="tel" name="telefono" id="telefono" class="gs-campo" placeholder="10 dígitos" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" data-solo="numeros" data-msg="El teléfono debe tener 10 dígitos." value="<?= e($_POST['telefono'] ?? '') ?>">
             </div>
             <div>
                 <label for="correo" class="gs-etiqueta">Correo electrónico</label>
@@ -114,15 +124,15 @@ include __DIR__ . '/../includes/panel_header.php';
             </div>
             <div>
                 <label for="contrasena" class="gs-etiqueta">Contraseña inicial</label>
-                <input type="password" name="contrasena" id="contrasena" class="gs-campo" placeholder="Contraseña inicial" minlength="6" autocomplete="new-password" required>
+                <input type="password" name="contrasena" id="contrasena" class="gs-campo" placeholder="Contraseña inicial" minlength="6" maxlength="72" pattern="\S+" data-msg="La contraseña no puede llevar espacios." data-letra-numero autocomplete="new-password" required>
             </div>
             <div>
                 <label for="confirmar" class="gs-etiqueta">Confirmar contraseña</label>
-                <input type="password" name="confirmar" id="confirmar" class="gs-campo" placeholder="Confirmar contraseña" minlength="6" autocomplete="new-password" required>
+                <input type="password" name="confirmar" id="confirmar" class="gs-campo" placeholder="Confirmar contraseña" data-igual="contrasena" data-msg-igual="Las contraseñas no coinciden." autocomplete="new-password" required>
             </div>
             <div>
                 <label for="usuario" class="gs-etiqueta">Usuario</label>
-                <input type="text" name="usuario" id="usuario" class="gs-campo" placeholder="Escribe el nombre de usuario" maxlength="50" value="<?= e($_POST['usuario'] ?? '') ?>" required>
+                <input type="text" name="usuario" id="usuario" class="gs-campo" placeholder="Escribe el nombre de usuario" minlength="4" maxlength="50" pattern="[A-Za-z0-9._\-]+" data-msg="Solo letras sin acento, números, punto, guion o guion bajo." value="<?= e($_POST['usuario'] ?? '') ?>" required>
             </div>
         </div>
 

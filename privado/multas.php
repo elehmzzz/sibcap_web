@@ -25,8 +25,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'El tiempo de préstamo debe ser de 1 a 120 días.';
     } elseif (!ctype_digit($tolerancia) || $tolerancia > 60) {
         $error = 'Los días de tolerancia deben ser de 0 a 60.';
-    } elseif (!is_numeric($penalizacion) || $penalizacion < 0 || $penalizacion > 9999) {
-        $error = 'La multa por día debe ser una cantidad de 0 a 9999.';
+    } elseif ((int) $tolerancia > (int) $dias) {
+        $error = 'Los días de tolerancia no pueden ser más que los días de préstamo.';
+    } elseif (!preg_match('/^[0-9]{1,4}(\.[0-9]{1,2})?$/', $penalizacion)) {
+        $error = 'La multa por día debe ser una cantidad de 0 a 9999 con máximo 2 decimales.';
     }
 
     if ($error === '') {
@@ -60,7 +62,7 @@ include __DIR__ . '/../includes/panel_header.php';
         <div class="gs-aviso gs-aviso-error"><?= e($error) ?></div>
     <?php endif; ?>
 
-    <form method="POST" action="multas.php" class="gs-tarjeta"
+    <form method="POST" action="multas.php" class="gs-tarjeta" data-validar novalidate
           data-confirmar="¿Guardar configuración?"
           data-mensaje="¿Confirmas guardar {dias} días de préstamo, ${penalizacion} por día de retraso y {tolerancia} días de tolerancia?">
         <h2 class="gs-tarjeta-titulo" style="font-size:20px; margin-bottom:28px">Administración de multas</h2>
@@ -68,12 +70,12 @@ include __DIR__ . '/../includes/panel_header.php';
         <div class="gs-rejilla-3 mb-5">
             <div>
                 <label for="dias" class="gs-etiqueta" style="margin-bottom:16px">Tiempo de préstamo (días)</label>
-                <input type="number" name="dias" id="dias" class="gs-campo" style="font-size:17px" min="1" max="120"
+                <input type="number" name="dias" id="dias" class="gs-campo" style="font-size:17px" min="1" max="120" step="1"
                        value="<?= e($_POST['dias'] ?? $regla['Dias_Prestamo']) ?>" required>
             </div>
             <div>
                 <label for="tolerancia" class="gs-etiqueta" style="margin-bottom:16px">Días de tolerancia</label>
-                <input type="number" name="tolerancia" id="tolerancia" class="gs-campo" style="font-size:17px" min="0" max="60"
+                <input type="number" name="tolerancia" id="tolerancia" class="gs-campo" style="font-size:17px" min="0" max="60" step="1" data-menor-igual="dias" data-msg-menor="No puede ser mayor que los días de préstamo."
                        value="<?= e($_POST['tolerancia'] ?? $regla['Dias_Tolerancia']) ?>" required>
             </div>
             <div>

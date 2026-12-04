@@ -26,8 +26,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     mysqli_stmt_execute($stmt);
     if (mysqli_num_rows(mysqli_stmt_get_result($stmt)) === 0) {
         $error = 'Selecciona el libro al que pertenece el ejemplar.';
-    } elseif ($codigo === '' || !preg_match('/^[A-Z0-9-]{3,45}$/', $codigo)) {
-        $error = 'El código solo puede tener letras, números y guiones (de 3 a 45 caracteres).';
+    } elseif ($codigo === '' || strlen($codigo) < 3 || strlen($codigo) > 45 || !preg_match('/^[A-Z0-9]+(-[A-Z0-9]+)*$/', $codigo)) {
+        $error = 'El código debe tener de 3 a 45 caracteres: letras, números y guiones entre ellos (ej. LIB005-0003).';
     } else {
         // El código debe ser único
         $stmt = mysqli_prepare($conexion, "SELECT Id_Ejemplar FROM ejemplar WHERE Folio = ?");
@@ -79,7 +79,7 @@ include __DIR__ . '/../includes/panel_header.php';
         <div class="gs-aviso gs-aviso-error"><?= e($error) ?></div>
     <?php endif; ?>
 
-    <form method="POST" action="ejemplar_registrar.php" class="gs-tarjeta"
+    <form method="POST" action="ejemplar_registrar.php" class="gs-tarjeta" data-validar novalidate
           data-confirmar="¿Registrar ejemplar?"
           data-mensaje="¿Estás seguro de guardar el ejemplar {codigo} de {id_libro}?">
         <div class="row g-4">
@@ -93,7 +93,7 @@ include __DIR__ . '/../includes/panel_header.php';
             </div>
             <div class="col-md-6">
                 <label for="codigo" class="gs-etiqueta">Código del ejemplar</label>
-                <input type="text" name="codigo" id="codigo" class="gs-campo" maxlength="45" value="<?= e($codigoInicial) ?>" required>
+                <input type="text" name="codigo" id="codigo" class="gs-campo" minlength="3" maxlength="45" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" data-mayusculas data-msg="Usa letras, números y guiones entre ellos (ej. LIB005-0003)." value="<?= e($codigoInicial) ?>" required>
                 <p class="gs-nota mt-3">El código debe ser único para identificar esta copia.</p>
             </div>
         </div>

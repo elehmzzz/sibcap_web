@@ -723,3 +723,29 @@ select.pr-campo, .gs-buscador .pr-campo {
 @media (max-width: 992px) {
     .mp-fila { grid-template-columns: 1fr; }
 }
+
+/* =========================================================
+   Validaciones: mensaje debajo del campo y borde rojo
+   ========================================================= */
+.gs-error-campo {
+    color: #a52a2a;
+    font-size: 13.5px;
+    font-weight: 500;
+    margin-top: 6px;
+    text-align: left;
+}
+.gs-campo.invalido,
+.pr-campo.invalido,
+.gs-campo-dinero.invalido,
+.gs-buscador.invalido .pr-campo,
+.gs-buscador.invalido .gs-campo {
+    border-color: #a52a2a !important;
+    box-shadow: 0 0 0 3px rgba(165, 42, 42, 0.12);
+}
+.gs-portada .gs-error-campo { text-align: center; }
+.gs-contador {
+    font-size: 13px;
+    color: #52706a;
+    text-align: right;
+    margin-top: 4px;
+}

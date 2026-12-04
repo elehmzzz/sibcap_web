@@ -41,8 +41,9 @@ function buscar_id($nombre, $lista) {
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $titulo_libro = trim($_POST['titulo'] ?? '');
-    $isbn         = preg_replace('/[^0-9Xx]/', '', $_POST['isbn'] ?? '');   // se guarda sin guiones
+    $titulo_libro = trim(preg_replace('/\s+/', ' ', $_POST['titulo'] ?? ''));
+    $isbnEscrito  = trim($_POST['isbn'] ?? '');
+    $isbn         = strtoupper(preg_replace('/[\s-]/', '', $isbnEscrito));
     $id_autor     = buscar_id($_POST['autor'] ?? '', $autores);
     $id_editorial = buscar_id($_POST['editorial'] ?? '', $editoriales);
     $id_categoria = (int) ($_POST['id_categoria'] ?? 0);
@@ -50,14 +51,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($titulo_libro === '' || $isbn === '') {
         $error = 'Escribe el título y el ISBN del libro.';
-    } elseif (strlen($isbn) !== 10 && strlen($isbn) !== 13) {
-        $error = 'El ISBN debe tener 10 o 13 dígitos.';
+    } elseif (mb_strlen($titulo_libro) < 2 || mb_strlen($titulo_libro) > 150) {
+        $error = 'El título debe tener de 2 a 150 caracteres.';
+    } elseif (!preg_match('/[\p{L}0-9]/u', $titulo_libro)) {
+        $error = 'El título debe llevar letras o números.';
+    } elseif (!preg_match('/^[0-9X]+$/', $isbn) || (strlen($isbn) !== 10 && strlen($isbn) !== 13)) {
+        $error = 'El ISBN debe tener 10 o 13 dígitos (puede llevar guiones).';
+    } elseif (!isbn_valido($isbn)) {
+        $error = 'El ISBN no es válido. Revisa que los dígitos estén bien escritos.';
     } elseif ($id_autor === 0) {
         $error = 'Elige un autor de la lista o regístralo primero.';
     } elseif ($id_editorial === 0) {
         $error = 'Elige una editorial de la lista o regístrala primero.';
-    } elseif ($id_categoria === 0) {
-        $error = 'Selecciona el género del libro.';
+    } elseif ($id_categoria === 0 || !existe_id($conexion, 'categoria', 'Id_Categoria', $id_categoria)) {
+        $error = 'Selecciona un género de la lista.';
+    } elseif (mb_strlen($sinopsis) > 2000) {
+        $error = 'La descripción debe tener máximo 2000 caracteres.';
     }
 
     // ISBN repetido
@@ -104,7 +113,7 @@ include __DIR__ . '/../includes/panel_header.php';
         <div class="gs-aviso gs-aviso-error"><?= e($error) ?></div>
     <?php endif; ?>
 
-    <form method="POST" action="libro_registrar.php" enctype="multipart/form-data" id="formLibro" data-clave="libro_nuevo"
+    <form method="POST" action="libro_registrar.php" enctype="multipart/form-data" id="formLibro" data-validar novalidate data-clave="libro_nuevo"
           data-confirmar="¿Registrar nuevo libro?"
           data-mensaje="¿Confirmas guardar este título con el autor, editorial, ISBN, género y descripción seleccionados?">
 
@@ -114,19 +123,19 @@ include __DIR__ . '/../includes/panel_header.php';
 
                 <div class="gs-grupo">
                     <label for="titulo" class="gs-etiqueta">Título del libro</label>
-                    <input type="text" name="titulo" id="titulo" class="gs-campo" placeholder="Escribe el título" maxlength="150"
+                    <input type="text" name="titulo" id="titulo" class="gs-campo" placeholder="Escribe el título" minlength="2" maxlength="150"
                            value="<?= e($_POST['titulo'] ?? '') ?>" required>
                 </div>
 
                 <div class="gs-grupo">
                     <label for="isbn" class="gs-etiqueta">ISBN</label>
-                    <input type="text" name="isbn" id="isbn" class="gs-campo" placeholder="Ej. 978-84-7888-719-4" maxlength="20"
+                    <input type="text" name="isbn" id="isbn" class="gs-campo" placeholder="Ej. 978-84-7888-719-4" maxlength="17" pattern="[0-9Xx\- ]{10,17}" data-msg="El ISBN lleva 10 o 13 dígitos (puede llevar guiones)." data-isbn=""
                            value="<?= e($_POST['isbn'] ?? '') ?>" required>
                 </div>
 
                 <div class="gs-grupo">
                     <label for="autor" class="gs-etiqueta">Autor</label>
-                    <input type="text" name="autor" id="autor" list="listaAutores" class="gs-campo" placeholder="Buscar autor por nombre..."
+                    <input type="text" name="autor" id="autor" list="listaAutores" class="gs-campo" data-en-lista="Elige un autor de la lista o regístralo con el botón de abajo." placeholder="Buscar autor por nombre..."
                            value="<?= e($_POST['autor'] ?? '') ?>" autocomplete="off" required>
                     <datalist id="listaAutores">
                         <?php foreach ($autores as $nombre => $id): ?><option value="<?= e($nombre) ?>"><?php endforeach; ?>
@@ -136,7 +145,7 @@ include __DIR__ . '/../includes/panel_header.php';
 
                 <div class="gs-grupo">
                     <label for="editorial" class="gs-etiqueta">Editorial</label>
-                    <input type="text" name="editorial" id="editorial" list="listaEditoriales" class="gs-campo" placeholder="Buscar editorial por nombre..."
+                    <input type="text" name="editorial" id="editorial" list="listaEditoriales" class="gs-campo" data-en-lista="Elige una editorial de la lista o regístrala con el botón de abajo." placeholder="Buscar editorial por nombre..."
                            value="<?= e($_POST['editorial'] ?? '') ?>" autocomplete="off" required>
                     <datalist id="listaEditoriales">
                         <?php foreach ($editoriales as $nombre => $id): ?><option value="<?= e($nombre) ?>"><?php endforeach; ?>
@@ -160,7 +169,7 @@ include __DIR__ . '/../includes/panel_header.php';
             <div class="gs-portada">
                 <h3>Portada del libro</h3>
                 <div class="gs-portada-caja" id="portadaCaja" data-vacio="Sin imagen">Sin imagen</div>
-                <input type="file" name="portada" id="portada" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+                <input type="file" name="portada" id="portada" accept=".jpg,.jpeg,.png,image/jpeg,image/png" data-tipos="jpg,jpeg,png" data-max-mb="2" hidden>
                 <button type="button" class="gs-btn" data-elegir-portada>Seleccionar imagen</button>
                 <small>JPG, JPEG o PNG</small>
                 <button type="button" class="gs-enlace" data-elegir-portada>Cambiar imagen</button>
@@ -171,7 +180,7 @@ include __DIR__ . '/../includes/panel_header.php';
 
         <div class="gs-grupo mt-2">
             <label for="sinopsis" class="gs-etiqueta">Descripción</label>
-            <textarea name="sinopsis" id="sinopsis" class="gs-campo" placeholder="Escribe una sinopsis o descripción del libro..."><?= e($_POST['sinopsis'] ?? '') ?></textarea>
+            <textarea name="sinopsis" id="sinopsis" class="gs-campo" maxlength="2000" data-contador placeholder="Escribe una sinopsis o descripción del libro..."><?= e($_POST['sinopsis'] ?? '') ?></textarea>
         </div>
 
         <div class="gs-pie-form">

@@ -26,8 +26,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($nombre === '') {
         $error = 'Escribe el nombre del género.';
-    } elseif (mb_strlen($nombre) > 50) {
-        $error = 'El nombre debe tener máximo 50 caracteres.';
+    } elseif (mb_strlen($nombre) < 3 || mb_strlen($nombre) > 50) {
+        $error = 'El nombre debe tener de 3 a 50 caracteres.';
+    } elseif (!solo_letras($nombre)) {
+        $error = 'El género solo puede llevar letras y espacios.';
     } else {
         // No se permiten nombres repetidos
         $stmt = mysqli_prepare($conexion, "SELECT Id_Categoria FROM categoria WHERE Nombre_Categoria = ?");
@@ -62,11 +64,11 @@ include __DIR__ . '/../includes/panel_header.php';
         <div class="gs-aviso gs-aviso-error"><?= e($error) ?></div>
     <?php endif; ?>
 
-    <form method="POST" action="genero_registrar.php<?= $extra ?>" class="gs-tarjeta gs-tarjeta-simple"
+    <form method="POST" action="genero_registrar.php<?= $extra ?>" class="gs-tarjeta gs-tarjeta-simple" data-validar novalidate
           data-confirmar="¿Registrar género?"
           data-mensaje="¿Confirmas que deseas guardar este nuevo registro de género en el sistema?">
         <label for="nombre" class="gs-etiqueta">Nombre del género</label>
-        <input type="text" name="nombre" id="nombre" class="gs-campo" placeholder="Escribe el nombre" maxlength="50"
+        <input type="text" name="nombre" id="nombre" class="gs-campo" placeholder="Escribe el nombre" minlength="3" maxlength="50" pattern="[\p{L} ]+" data-solo="letras" data-msg="Solo letras y espacios."
                value="<?= e($_POST['nombre'] ?? '') ?>" required>
         <div class="text-end mt-5">
             <button type="submit" class="gs-btn gs-btn-ancho">Guardar género</button>

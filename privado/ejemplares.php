@@ -14,7 +14,7 @@ if ($_SESSION['rol'] !== 'Administrador') {
 require_once __DIR__ . '/../config2/conexion.php';
 require_once __DIR__ . '/../includes/gestion_funciones.php';
 
-$buscar  = trim($_GET['buscar'] ?? '');
+$buscar  = mb_substr(trim($_GET['buscar'] ?? ''), 0, 100);   // máximo 100 caracteres
 $idLibro = (int) ($_GET['libro'] ?? 0);     // 0 = todos los libros
 
 $hayBusqueda = ($buscar !== '') ? 1 : 0;
@@ -49,7 +49,7 @@ include __DIR__ . '/../includes/panel_header.php';
     <p class="gs-texto">Consulta las copias físicas de cada libro.</p>
 
     <form method="GET" action="ejemplares.php" class="gs-filtros">
-        <input type="search" name="buscar" class="gs-campo gs-buscar" placeholder="Buscar título o ISBN"
+        <input type="search" maxlength="100" name="buscar" class="gs-campo gs-buscar" placeholder="Buscar título o ISBN"
                value="<?= e($buscar) ?>" aria-label="Buscar título o ISBN">
         <select name="libro" class="gs-campo gs-desplegable gs-select-centro" data-auto aria-label="Libro">
             <option value="0">Todos los libros</option>

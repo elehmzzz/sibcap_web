@@ -26,8 +26,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($nombre === '') {
         $error = 'Escribe el nombre de la editorial.';
-    } elseif (mb_strlen($nombre) > 100) {
-        $error = 'El nombre debe tener máximo 100 caracteres.';
+    } elseif (mb_strlen($nombre) < 2 || mb_strlen($nombre) > 100) {
+        $error = 'El nombre debe tener de 2 a 100 caracteres.';
+    } elseif (!preg_match("/^[\p{L}0-9 .,&'\-]+$/u", $nombre)) {
+        $error = 'El nombre solo puede llevar letras, números, espacios y . , & \' -';
+    } elseif (cuenta_letras($nombre) < 1) {
+        $error = 'El nombre de la editorial debe llevar letras.';
     } else {
         // No se permiten nombres repetidos
         $stmt = mysqli_prepare($conexion, "SELECT Id_Editorial FROM editorial WHERE Nombre_Editorial = ?");
@@ -62,11 +66,11 @@ include __DIR__ . '/../includes/panel_header.php';
         <div class="gs-aviso gs-aviso-error"><?= e($error) ?></div>
     <?php endif; ?>
 
-    <form method="POST" action="editorial_registrar.php<?= $extra ?>" class="gs-tarjeta gs-tarjeta-simple"
+    <form method="POST" action="editorial_registrar.php<?= $extra ?>" class="gs-tarjeta gs-tarjeta-simple" data-validar novalidate
           data-confirmar="¿Registrar editorial?"
           data-mensaje="¿Confirmas que deseas guardar este nuevo registro de editorial en el sistema?">
         <label for="nombre" class="gs-etiqueta">Nombre de editorial</label>
-        <input type="text" name="nombre" id="nombre" class="gs-campo" placeholder="Escribe el nombre" maxlength="100"
+        <input type="text" name="nombre" id="nombre" class="gs-campo" placeholder="Escribe el nombre" minlength="2" maxlength="100" pattern="[\p{L}0-9 .,&amp;'\-]+" data-msg="Solo letras, números, espacios y . , &amp; ' -"
                value="<?= e($_POST['nombre'] ?? '') ?>" required>
         <div class="text-end mt-5">
             <button type="submit" class="gs-btn gs-btn-ancho">Guardar editorial</button>
