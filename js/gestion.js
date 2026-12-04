@@ -1,5 +1,5 @@
 // SIBCAP - Apartado de Gestión
-// Ventanas de confirmación, vista previa de portada y filtros automáticos.
+// Ventanas de confirmación, buscador en desplegables, vista previa de portada y filtros automáticos.
 
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -70,12 +70,82 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // ---------- 2) Desplegables que filtran al cambiar ----------
-    document.querySelectorAll('select[data-auto]').forEach(function (sel) {
-        sel.addEventListener('change', function () { sel.form.submit(); });
+    // ---------- 2) Desplegable con buscador ----------
+    // Uso: <select data-buscar="Buscar ..."> — se escribe y se filtran las opciones
+    document.querySelectorAll('select[data-buscar]').forEach(function (sel) {
+        var caja = document.createElement('div');
+        var campo = document.createElement('input');
+        var lista = document.createElement('ul');
+        caja.className = 'gs-buscador';
+        lista.className = 'gs-buscador-lista';
+        campo.type = 'text';
+        campo.id = sel.id + '_buscar';
+        campo.className = sel.className;
+        campo.placeholder = sel.dataset.buscar;
+        campo.autocomplete = 'off';
+        campo.required = sel.required;
+        if (sel.value) campo.value = sel.options[sel.selectedIndex].text.trim();
+
+        sel.required = false;
+        sel.hidden = true;
+        sel.parentNode.insertBefore(caja, sel);
+        caja.append(campo, lista, sel);
+        var etiqueta = document.querySelector('label[for="' + sel.id + '"]');
+        if (etiqueta) etiqueta.htmlFor = campo.id;
+
+        function elegir(op) {
+            sel.value = op.value;
+            campo.value = op.text.trim();
+            campo.setCustomValidity('');
+            lista.classList.remove('abierta');
+            sel.dispatchEvent(new Event('change'));
+        }
+
+        function mostrar() {
+            var texto = campo.value.trim().toLowerCase();
+            lista.innerHTML = '';
+            Array.prototype.forEach.call(sel.options, function (op) {
+                if (op.value === '' || op.disabled || op.text.toLowerCase().indexOf(texto) === -1) return;
+                var li = document.createElement('li');
+                li.textContent = op.text.trim();
+                li.addEventListener('mousedown', function (e) { e.preventDefault(); elegir(op); });
+                lista.appendChild(li);
+            });
+            if (!lista.children.length) {
+                lista.innerHTML = '<li class="vacio">Sin resultados</li>';
+            }
+            lista.classList.add('abierta');
+        }
+
+        campo.addEventListener('focus', mostrar);
+        campo.addEventListener('blur', function () { lista.classList.remove('abierta'); });
+        campo.addEventListener('input', function () {
+            if (sel.value !== '') {
+                sel.value = '';
+                sel.dispatchEvent(new Event('change'));
+            }
+            campo.setCustomValidity(campo.value ? 'Elige una opción de la lista.' : '');
+            mostrar();
+        });
+        // Enter elige el primer resultado
+        campo.addEventListener('keydown', function (e) {
+            var primero = lista.querySelector('li:not(.vacio)');
+            if (e.key === 'Enter' && sel.value === '' && primero) {
+                e.preventDefault();
+                primero.dispatchEvent(new Event('mousedown'));
+            }
+        });
     });
 
-    // ---------- 3) Portada del libro: elegir, ver y quitar ----------
+    // ---------- 3) Desplegables y opciones que envían el formulario al cambiar ----------
+    document.querySelectorAll('[data-auto]').forEach(function (campo) {
+        campo.addEventListener('change', function () {
+            if (campo.dataset.buscar && campo.value === '') return;   // en el buscador, solo al elegir
+            campo.form.submit();
+        });
+    });
+
+    // ---------- 4) Portada del libro: elegir, ver y quitar ----------
     var archivo = document.getElementById('portada');
     if (archivo) {
         var caja = document.getElementById('portadaCaja');
@@ -109,7 +179,7 @@ document.addEventListener('DOMContentLoaded', function () {
         caja.dataset.original = original;
     }
 
-    // ---------- 4) Registrar ejemplar: sugerir el siguiente código ----------
+    // ---------- 5) Registrar ejemplar: sugerir el siguiente código ----------
     var libroSel = document.getElementById('id_libro');
     var codigo = document.getElementById('codigo');
     if (libroSel && codigo) {
@@ -121,7 +191,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ---------- 5) Guardar lo escrito del libro al ir a registrar autor/editorial/género ----------
+    // ---------- 6) Guardar lo escrito del libro al ir a registrar autor/editorial/género ----------
     var formLibro = document.getElementById('formLibro');
     if (formLibro) {
         var clave = 'sibcap_' + formLibro.dataset.clave;
@@ -146,4 +216,14 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
     }
+
+    // ---------- 7) Campos que solo aceptan letras o solo números ----------
+    // Uso: <input data-solo="letras"> o <input data-solo="numeros">
+    document.querySelectorAll('[data-solo]').forEach(function (campo) {
+        var quitar = campo.dataset.solo === 'numeros' ? /[^0-9]/g : /[^\p{L} ]/gu;
+        campo.addEventListener('input', function () {
+            var limpio = campo.value.replace(quitar, '');
+            if (limpio !== campo.value) campo.value = limpio;
+        });
+    });
 });

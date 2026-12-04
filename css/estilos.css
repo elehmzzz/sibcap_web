@@ -262,3 +262,32 @@ body {
     border: 2px solid #659c87;
     border-radius: 12px;
 }
+/* Accesibilidad del lector (Mi perfil > Accesibilidad) */
+.acc-grande { zoom: 1.15; }
+/* Modo oscuro: colores suaves para no cansar la vista */
+.acc-oscuro { --gs-texto: #dce8e4; --gs-verde: #2f7a75; --gs-verde-hover: #3a8e88; --gs-borde: #3b5653; }
+.acc-oscuro.panel-body,
+.acc-oscuro .panel-contenido { background: #141c1b; color: #dce8e4; }
+.acc-oscuro .panel-topbar,
+.acc-oscuro .panel-sidebar { background: #0f2524; }
+.acc-oscuro .panel-titulo,
+.acc-oscuro .text-secondary { color: #dce8e4 !important; }
+.acc-oscuro .gs-tarjeta,
+.acc-oscuro .panel-blanco,
+.acc-oscuro .pr-caja,
+.acc-oscuro .pr-detalle,
+.acc-oscuro .mp-fila,
+.acc-oscuro .gs-modal-caja { background: #1d2928; color: #dce8e4; }
+.acc-oscuro .gs-campo,
+.acc-oscuro .pr-campo,
+.acc-oscuro .pr-tabla,
+.acc-oscuro .pr-dato,
+.acc-oscuro .pf-cabecera,
+.acc-oscuro .pf-opciones a,
+.acc-oscuro .pf-ajuste { background: #243433; border-color: #3b5653; color: #dce8e4; }
+.acc-oscuro .pf-opciones a,
+.acc-oscuro .pf-cabecera strong,
+.acc-oscuro .pr-dato strong { color: #8fcfc6; }
+.acc-oscuro .pf-opciones a:hover { background: #2b3e3d; }
+.acc-oscuro .gs-btn-borde { background: transparent; color: #dce8e4; border-color: #3b5653; }
+.acc-oscuro .gs-btn-borde:hover { background: #243433; color: #dce8e4; }

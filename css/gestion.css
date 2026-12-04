@@ -490,7 +490,7 @@ input[list].gs-campo::-webkit-calendar-picker-indicator { opacity: 0; }
 }
 .pr-campo::placeholder { color: #37504e; opacity: 1; }
 .pr-campo:focus { outline: none; border-color: var(--gs-verde); box-shadow: 0 0 0 3px rgba(32, 93, 97, 0.15); }
-select.pr-campo, input[list].pr-campo {
+select.pr-campo, .gs-buscador .pr-campo {
     appearance: none;
     -webkit-appearance: none;
     padding-right: 38px;
@@ -499,8 +499,31 @@ select.pr-campo, input[list].pr-campo {
     background-position: right 22px center;
     cursor: pointer;
 }
-input[list].pr-campo { cursor: text; }
-input[list].pr-campo::-webkit-calendar-picker-indicator { opacity: 0; }
+.gs-buscador .pr-campo { cursor: text; }
+
+/* Desplegable con buscador (gestion.js) */
+.gs-buscador { position: relative; }
+.gs-buscador-lista {
+    display: none;
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    max-height: 240px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 8px 0;
+    list-style: none;
+    background: #f0f7f2;
+    border: 1px solid #9cc9b4;
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+.gs-buscador-lista.abierta { display: block; }
+.gs-buscador-lista li { padding: 8px 16px; font-size: 15px; color: var(--gs-texto); cursor: pointer; }
+.gs-buscador-lista li:hover { background: #e3efe7; }
+.gs-buscador-lista li.vacio { color: #3e5655; cursor: default; background: none; }
 .pr-campo[readonly] { cursor: default; }
 .pr-filtros {
     display: grid;
@@ -508,6 +531,7 @@ input[list].pr-campo::-webkit-calendar-picker-indicator { opacity: 0; }
     gap: 22px;
     margin-bottom: 20px;
 }
+.pr-fechas { grid-template-columns: 1fr 1fr 1fr auto auto; align-items: end; gap: 14px; }
 .pr-tabla {
     background: #f0f7f2;
     border-radius: 6px;
@@ -609,6 +633,93 @@ input[list].pr-campo::-webkit-calendar-picker-indicator { opacity: 0; }
 .gs-modal-botones .pr-dos { flex: 0 1 220px; }
 
 @media (max-width: 992px) {
-    .pr-resumen, .pr-filtros, .pr-rejilla, .pr-detalle-datos, .pr-resumen-caja { grid-template-columns: 1fr; }
+    .pr-resumen, .pr-filtros, .pr-fechas, .pr-rejilla, .pr-detalle-datos, .pr-resumen-caja { grid-template-columns: 1fr; }
     .pr-resumen .gs-btn { margin-left: 0; width: 100%; }
+}
+
+/* =========================================================
+   Panel principal (bibliotecario y administrador)
+   ========================================================= */
+.pn-resumen { grid-template-columns: 1fr 1fr 1fr; }
+.pn-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.pn-buscar { flex: 1 1 320px; }
+.pn-filtros .gs-btn { min-width: 100px; }
+
+@media (max-width: 992px) {
+    .pn-resumen { grid-template-columns: 1fr; }
+}
+
+/* =========================================================
+   Mi perfil (todos los roles)
+   ========================================================= */
+.pf-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f0f7f2;
+    border: 1px solid #9cc9b4;
+    border-radius: 8px;
+    padding: 16px 22px;
+    margin-bottom: 24px;
+}
+.pf-cabecera h2 { font-size: 21px; font-weight: 700; margin: 0 0 6px; }
+.pf-cabecera strong { color: var(--gs-verde); }
+.pf-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+.pf-datos { margin: 0; }
+.pf-datos div { margin-bottom: 16px; }
+.pf-datos dt { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.pf-datos dd { margin: 0; }
+.pf-datos-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; }
+.pf-permisos { list-style: none; margin: 0; padding: 0; }
+.pf-permisos li { margin-bottom: 12px; }
+.pf-permisos i { color: var(--gs-verde); margin-right: 10px; }
+.pf-opciones a,
+.pf-ajuste {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f0f7f2;
+    border: 1px solid #9cc9b4;
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    color: var(--gs-verde);
+    font-weight: 700;
+    text-decoration: none;
+}
+.pf-opciones a:hover { background: #e3efe7; }
+.pf-ajuste { color: var(--gs-texto); font-weight: 400; cursor: pointer; }
+.pf-ajuste small { display: block; font-size: 14px; margin-top: 4px; }
+.pf-ajuste .form-check-input { width: 3em; height: 1.5em; cursor: pointer; }
+
+@media (max-width: 992px) {
+    .pf-columnas, .pf-datos-2 { grid-template-columns: 1fr; }
+}
+
+/* =========================================================
+   Mis préstamos (lector)
+   ========================================================= */
+.mp-fila {
+    display: grid;
+    grid-template-columns: 2fr 1.6fr 1fr auto;
+    gap: 16px;
+    align-items: center;
+    background: #fff;
+    border: 1px solid #c9ddd4;
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+}
+.mp-fila b { display: block; font-size: 17px; }
+.mp-fila small { display: block; font-size: 14px; margin-top: 4px; }
+.mp-fila .gs-btn { min-width: 150px; }
+
+@media (max-width: 992px) {
+    .mp-fila { grid-template-columns: 1fr; }
 }

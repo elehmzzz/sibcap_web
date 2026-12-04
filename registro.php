@@ -27,6 +27,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($nombres === '' || $apellido_paterno === '' || $correo === '' || $fecha_nacimiento === ''
         || $id_cp === 0 || $nombre_usuario === '' || $contrasena === '') {
         $error = 'Llena todos los campos obligatorios.';
+    } elseif (!preg_match('/^[\p{L} ]+$/u', $nombres) || !preg_match('/^[\p{L} ]+$/u', $apellido_paterno)
+              || ($apellido_materno !== null && !preg_match('/^[\p{L} ]+$/u', $apellido_materno))) {
+        $error = 'El nombre y los apellidos solo pueden llevar letras.';
     } elseif (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
         $error = 'El correo electrónico no es válido.';
     } elseif ($telefono !== null && !preg_match('/^[0-9]{10}$/', $telefono)) {
@@ -276,6 +279,15 @@ sort($municipios);
                 campo.type = oculta ? 'text' : 'password';
                 icono.className = oculta ? 'bi bi-eye-slash' : 'bi bi-eye';
                 boton.setAttribute('aria-label', oculta ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            });
+        });
+
+        // Campos que solo aceptan letras o solo números
+        document.querySelectorAll('[data-solo]').forEach(function (campo) {
+            const quitar = campo.dataset.solo === 'numeros' ? /[^0-9]/g : /[^\p{L} ]/gu;
+            campo.addEventListener('input', function () {
+                const limpio = campo.value.replace(quitar, '');
+                if (limpio !== campo.value) campo.value = limpio;
             });
         });
     </script>
