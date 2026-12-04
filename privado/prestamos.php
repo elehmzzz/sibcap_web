@@ -27,20 +27,37 @@ if ($estado !== 'vigente' && $estado !== 'vencido') {
     $estado = 'todos';
 }
 
+// Filtro por fecha: de préstamo o límite, entre Desde y Hasta (formato AAAA-MM-DD)
+$tipoFecha    = ($_GET['tipo_fecha'] ?? '') === 'limite' ? 'limite' : 'prestamo';
+$columnaFecha = ($tipoFecha === 'limite') ? 'Fecha_Devolucion' : 'Fecha_Prestamo';
+$desde = $_GET['desde'] ?? '';
+$hasta = $_GET['hasta'] ?? '';
+if (!DateTime::createFromFormat('Y-m-d', $desde)) {
+    $desde = '';
+}
+if (!DateTime::createFromFormat('Y-m-d', $hasta)) {
+    $hasta = '';
+}
+
 $hayBusqueda  = ($buscar !== '') ? 1 : 0;
 $patron       = "%$buscar%";
 $idBuscado    = (int) preg_replace('/[^0-9]/', '', $buscar);   // "P003" o "3" -> 3
 $soloVigentes = ($estado === 'vigente') ? 1 : 0;
 $soloVencidos = ($estado === 'vencido') ? 1 : 0;
+$hayDesde     = ($desde !== '') ? 1 : 0;
+$hayHasta     = ($hasta !== '') ? 1 : 0;
 
-$sql = "SELECT Id_Prestamo, Titulo, Lector, Fecha_Devolucion, Id_Estatus, Vencido
+$sql = "SELECT Id_Prestamo, Titulo, Lector, Fecha_Prestamo, Fecha_Devolucion, Id_Estatus, Vencido
         FROM vista_prestamos
         WHERE (? = 0 OR Lector LIKE ? OR Titulo LIKE ? OR Id_Prestamo = ?)
           AND (? = 0 OR (Id_Estatus = 1 AND Vencido = 0))
           AND (? = 0 OR (Id_Estatus = 1 AND Vencido = 1))
+          AND (? = 0 OR $columnaFecha >= ?)
+          AND (? = 0 OR $columnaFecha <= ?)
         ORDER BY Id_Prestamo";
 $stmt = mysqli_prepare($conexion, $sql);
-mysqli_stmt_bind_param($stmt, "issiii", $hayBusqueda, $patron, $patron, $idBuscado, $soloVigentes, $soloVencidos);
+mysqli_stmt_bind_param($stmt, "issiiiisis", $hayBusqueda, $patron, $patron, $idBuscado, $soloVigentes, $soloVencidos,
+                       $hayDesde, $desde, $hayHasta, $hasta);
 mysqli_stmt_execute($stmt);
 $prestamos = mysqli_stmt_get_result($stmt);
 
@@ -61,18 +78,39 @@ include __DIR__ . '/../includes/panel_header.php';
             <a href="prestamo_registrar.php" class="gs-btn">+ Registrar préstamo</a>
         </div>
 
-        <form method="GET" action="prestamos.php" class="pr-filtros">
-            <div>
-                <label for="buscar" class="gs-etiqueta">Buscar préstamo</label>
-                <input type="search" name="buscar" id="buscar" class="pr-campo" placeholder="Lector, libro o ID" value="<?= e($buscar) ?>">
+        <form method="GET" action="prestamos.php">
+            <div class="pr-filtros">
+                <div>
+                    <label for="buscar" class="gs-etiqueta">Buscar préstamo</label>
+                    <input type="search" name="buscar" id="buscar" class="pr-campo" placeholder="Lector, libro o ID" value="<?= e($buscar) ?>">
+                </div>
+                <div>
+                    <label for="estado" class="gs-etiqueta">Estado</label>
+                    <select name="estado" id="estado" class="pr-campo" data-auto>
+                        <option value="todos">Todos los préstamos</option>
+                        <option value="vigente" <?= $estado === 'vigente' ? 'selected' : '' ?>>Vigente</option>
+                        <option value="vencido" <?= $estado === 'vencido' ? 'selected' : '' ?>>Vencido</option>
+                    </select>
+                </div>
             </div>
-            <div>
-                <label for="estado" class="gs-etiqueta">Estado</label>
-                <select name="estado" id="estado" class="pr-campo" data-auto>
-                    <option value="todos">Todos los préstamos</option>
-                    <option value="vigente" <?= $estado === 'vigente' ? 'selected' : '' ?>>Vigente</option>
-                    <option value="vencido" <?= $estado === 'vencido' ? 'selected' : '' ?>>Vencido</option>
-                </select>
+            <div class="pr-filtros pr-fechas">
+                <div>
+                    <label for="tipo_fecha" class="gs-etiqueta">Filtrar por</label>
+                    <select name="tipo_fecha" id="tipo_fecha" class="pr-campo">
+                        <option value="prestamo">Fecha de préstamo</option>
+                        <option value="limite" <?= $tipoFecha === 'limite' ? 'selected' : '' ?>>Fecha límite</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="desde" class="gs-etiqueta">Desde</label>
+                    <input type="date" name="desde" id="desde" class="pr-campo" value="<?= $desde ?>">
+                </div>
+                <div>
+                    <label for="hasta" class="gs-etiqueta">Hasta</label>
+                    <input type="date" name="hasta" id="hasta" class="pr-campo" value="<?= $hasta ?>">
+                </div>
+                <button type="submit" class="gs-btn">Filtrar</button>
+                <a href="prestamos.php" class="gs-btn gs-btn-borde">Limpiar</a>
             </div>
         </form>
 
@@ -80,11 +118,12 @@ include __DIR__ . '/../includes/panel_header.php';
             <table>
                 <thead>
                     <tr>
-                        <th style="width:10%">Código</th>
-                        <th style="width:28%">Libro</th>
-                        <th style="width:20%">Lector</th>
-                        <th style="width:13%">Fecha límite</th>
-                        <th style="width:14%">Estado</th>
+                        <th style="width:9%">Código</th>
+                        <th style="width:23%">Libro</th>
+                        <th style="width:18%">Lector</th>
+                        <th style="width:12%">Fecha préstamo</th>
+                        <th style="width:12%">Fecha límite</th>
+                        <th style="width:12%">Estado</th>
                         <th>Acción</th>
                     </tr>
                 </thead>
@@ -112,13 +151,14 @@ include __DIR__ . '/../includes/panel_header.php';
                                 <td><?= codigo_prestamo($p['Id_Prestamo']) ?></td>
                                 <td><?= e($p['Titulo']) ?></td>
                                 <td><?= e($p['Lector']) ?></td>
+                                <td><?= date('d/m/Y', strtotime($p['Fecha_Prestamo'])) ?></td>
                                 <td><?= date('d/m/Y', strtotime($p['Fecha_Devolucion'])) ?></td>
                                 <td class="<?= $rojo ? 'pr-rojo' : '' ?>"><?= $textoEstado ?></td>
                                 <td><a href="prestamo_detalle.php?id=<?= $p['Id_Prestamo'] ?>" class="pr-btn-detalle">Ver detalles</a></td>
                             </tr>
                         <?php endwhile; ?>
                     <?php else: ?>
-                        <tr><td colspan="6" class="gs-vacio">No hay préstamos que coincidan.</td></tr>
+                        <tr><td colspan="7" class="gs-vacio">No hay préstamos que coincidan.</td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>

@@ -18,6 +18,24 @@ $seccion = $seccion ?? '';
 function activo($nombreSeccion, $seccion) {
     return $nombreSeccion === $seccion ? 'activo' : '';
 }
+
+// Accesibilidad del lector: se lee una vez por sesión (se cambia en Mi perfil > Accesibilidad)
+$clasesAccesibilidad = '';
+if ($rol === 'Lector') {
+    if (!isset($_SESSION['accesibilidad']['oscuro'])) {
+        require_once __DIR__ . '/../config2/conexion.php';
+        $stmt = mysqli_prepare($conexion, "SELECT Tamano_Texto, Alto_Contraste FROM preferencia_accesibilidad WHERE Id_Lector = ?");
+        mysqli_stmt_bind_param($stmt, "i", $_SESSION['id']);
+        mysqli_stmt_execute($stmt);
+        $pref = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+        $_SESSION['accesibilidad'] = [
+            'grande'    => $pref && $pref['Tamano_Texto'] === 'grande',
+            'oscuro'    => $pref && $pref['Alto_Contraste'] == 1,   // la columna Alto_Contraste guarda el modo oscuro
+        ];
+    }
+    $clasesAccesibilidad = ($_SESSION['accesibilidad']['grande'] ? ' acc-grande' : '')
+                         . ($_SESSION['accesibilidad']['oscuro'] ? ' acc-oscuro' : '');
+}
 ?>
 <!--   *********************   -->
 
@@ -39,7 +57,7 @@ function activo($nombreSeccion, $seccion) {
     <!-- Íconos -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
-<body class="panel-body">
+<body class="panel-body<?= $clasesAccesibilidad ?>">
 
 <!-- Barra superior -->
 <div class="panel-topbar d-flex align-items-center px-4">
@@ -58,7 +76,9 @@ function activo($nombreSeccion, $seccion) {
 
     <!-- Menú lateral -->
     <nav class="panel-sidebar p-3">
-        <a href="panel.php" class="menu-item <?= activo('panel', $seccion) ?>"><i class="bi bi-grid"></i> Panel principal</a>
+        <?php if ($rol !== 'Lector'): ?>
+            <a href="panel.php" class="menu-item <?= activo('panel', $seccion) ?>"><i class="bi bi-grid"></i> Panel principal</a>
+        <?php endif; ?>
         <a href="<?= $rol === 'Lector' ? '../catalogo.php' : 'ejemplares.php' ?>" class="menu-item <?= activo('catalogo', $seccion) ?>"><i class="bi bi-book"></i> Catálogo</a>
 
         <?php if ($rol === 'Lector'): ?>
