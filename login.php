@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once __DIR__ . '/includes/verificar_clave_lector.php';
 
 require_once 'config2/conexion.php';
 
@@ -23,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fila = $stmt->get_result()->fetch_assoc();
         $stmt->close();
 
-        if ($fila && password_verify($contrasena, (string) $fila['Contrasenia'])) {
+        if ($fila && verificar_clave_lector($contrasena, (string) $fila['Contrasenia'])) {
             if ($fila['Estado'] !== 'activo') {
                 $error = 'Tu cuenta está ' . $fila['Estado'] . '. Acude con el administrador.';
             } else {
@@ -46,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $fila = $stmt->get_result()->fetch_assoc();
             $stmt->close();
 
-            if ($fila && password_verify($contrasena, (string) $fila['Contrasenia'])) {
+            if ($fila && verificar_clave_lector($contrasena, (string) $fila['Contrasenia'])) {
                 if ($fila['Estado'] !== 'activo') {
                     $error = 'Tu cuenta está ' . $fila['Estado'] . '. Acude a la biblioteca.';
                 } else {
