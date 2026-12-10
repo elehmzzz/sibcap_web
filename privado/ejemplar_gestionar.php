@@ -80,9 +80,10 @@ $titulo  = 'Gestionar ejemplar';
 $seccion = 'gestion';
 include __DIR__ . '/../includes/panel_header.php';
 ?>
-<link href="../css/gestion.css" rel="stylesheet">
+<link href="../css/gestion.css?v=<?= filemtime(__DIR__ . '/../css/gestion.css') ?>" rel="stylesheet">
 
 <div class="gs">
+    <?php boton_volver($volver, 'Ver ejemplares'); ?>
     <h1 class="gs-titulo">Gestionar ejemplar</h1>
 
     <?php if ($error): ?>
@@ -150,5 +151,5 @@ if (($_GET['ok'] ?? '') === 'baja') {
 }
 ?>
 
-<script src="../js/gestion.js"></script>
+<script src="../js/gestion.js?v=<?= filemtime(__DIR__ . '/../js/gestion.js') ?>"></script>
 <?php include __DIR__ . '/../includes/panel_footer.php'; ?>

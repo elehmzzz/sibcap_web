@@ -53,15 +53,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Elige el tipo de permiso.';
     }
 
-    // Usuario y correo no se pueden repetir (tampoco con un lector, porque comparten el inicio de sesión)
+    // El usuario no se puede repetir nunca: ni con otro trabajador ni con un lector
+    // (sin importar mayúsculas, porque comparten el inicio de sesión)
     if ($error === '') {
-        $stmt = mysqli_prepare($conexion, "SELECT Id_Bibliotecario FROM bibliotecario WHERE Nombre_Usuario = ? OR Correo = ?
+        $stmt = mysqli_prepare($conexion, "SELECT 1 FROM bibliotecario WHERE LOWER(Nombre_Usuario) = LOWER(?)
                                            UNION ALL
-                                           SELECT Id_Lector FROM lector WHERE Nombre_Usuario = ?");
-        mysqli_stmt_bind_param($stmt, "sss", $usuario, $correo, $usuario);
+                                           SELECT 1 FROM lector WHERE LOWER(Nombre_Usuario) = LOWER(?)");
+        mysqli_stmt_bind_param($stmt, "ss", $usuario, $usuario);
         mysqli_stmt_execute($stmt);
         if (mysqli_num_rows(mysqli_stmt_get_result($stmt)) > 0) {
-            $error = 'El usuario o el correo ya pertenecen a otra cuenta.';
+            $error = 'El usuario "' . $usuario . '" ya existe. Escribe otro.';
+        }
+    }
+
+    // El correo tampoco se puede repetir entre el personal
+    if ($error === '') {
+        $stmt = mysqli_prepare($conexion, "SELECT 1 FROM bibliotecario WHERE LOWER(Correo) = LOWER(?)");
+        mysqli_stmt_bind_param($stmt, "s", $correo);
+        mysqli_stmt_execute($stmt);
+        if (mysqli_num_rows(mysqli_stmt_get_result($stmt)) > 0) {
+            $error = 'Ese correo ya está registrado en otra cuenta del personal.';
         }
     }
 
@@ -87,9 +98,10 @@ $titulo  = 'Registrar personal';
 $seccion = 'gestion';
 include __DIR__ . '/../includes/panel_header.php';
 ?>
-<link href="../css/gestion.css" rel="stylesheet">
+<link href="../css/gestion.css?v=<?= filemtime(__DIR__ . '/../css/gestion.css') ?>" rel="stylesheet">
 
 <div class="gs">
+    <?php boton_volver('personal.php', 'Gestionar personal'); ?>
     <h1 class="gs-titulo mb-3">Registrar personal</h1>
     <h2 class="gs-subtitulo mt-0">Nuevo trabajador</h2>
     <p class="mb-3" style="font-size:17px">Captura los datos y asigna el tipo de permiso.</p>
@@ -120,19 +132,19 @@ include __DIR__ . '/../includes/panel_header.php';
             </div>
             <div>
                 <label for="correo" class="gs-etiqueta">Correo electrónico</label>
-                <input type="email" name="correo" id="correo" class="gs-campo" placeholder="Correo electrónico" maxlength="100" value="<?= e($_POST['correo'] ?? '') ?>" required>
+                <input type="email" name="correo" id="correo" class="gs-campo" placeholder="Correo electrónico" data-unico="verificar_usuario.php?campo=correo" data-msg-ocupado="Ese correo ya está registrado en otra cuenta del personal." maxlength="100" value="<?= e($_POST['correo'] ?? '') ?>" required>
             </div>
             <div>
                 <label for="contrasena" class="gs-etiqueta">Contraseña inicial</label>
-                <input type="password" name="contrasena" id="contrasena" class="gs-campo" placeholder="Contraseña inicial" minlength="6" maxlength="72" pattern="\S+" data-msg="La contraseña no puede llevar espacios." data-letra-numero autocomplete="new-password" required>
+                <input type="password" name="contrasena" id="contrasena" class="gs-campo" placeholder="Contraseña inicial" data-ver-clave minlength="6" maxlength="72" pattern="\S+" data-msg="La contraseña no puede llevar espacios." data-letra-numero autocomplete="new-password" required>
             </div>
             <div>
                 <label for="confirmar" class="gs-etiqueta">Confirmar contraseña</label>
-                <input type="password" name="confirmar" id="confirmar" class="gs-campo" placeholder="Confirmar contraseña" data-igual="contrasena" data-msg-igual="Las contraseñas no coinciden." autocomplete="new-password" required>
+                <input type="password" name="confirmar" id="confirmar" class="gs-campo" placeholder="Confirmar contraseña" data-ver-clave data-igual="contrasena" data-msg-igual="Las contraseñas no coinciden." autocomplete="new-password" required>
             </div>
             <div>
                 <label for="usuario" class="gs-etiqueta">Usuario</label>
-                <input type="text" name="usuario" id="usuario" class="gs-campo" placeholder="Escribe el nombre de usuario" minlength="4" maxlength="50" pattern="[A-Za-z0-9._\-]+" data-msg="Solo letras sin acento, números, punto, guion o guion bajo." value="<?= e($_POST['usuario'] ?? '') ?>" required>
+                <input type="text" name="usuario" id="usuario" class="gs-campo" placeholder="Escribe el nombre de usuario" data-unico="verificar_usuario.php?campo=usuario" data-msg-ocupado="Ese usuario ya existe. Escribe otro." autocomplete="off" minlength="4" maxlength="50" pattern="[A-Za-z0-9._\-]+" data-msg="Solo letras sin acento, números, punto, guion o guion bajo." value="<?= e($_POST['usuario'] ?? '') ?>" required>
             </div>
         </div>
 
@@ -161,5 +173,5 @@ include __DIR__ . '/../includes/panel_header.php';
     modal_exito('Personal registrado', 'La cuenta del trabajador se creó correctamente con el permiso asignado.', 'Volver a Gestionar personal', 'personal.php');
 } ?>
 
-<script src="../js/gestion.js"></script>
+<script src="../js/gestion.js?v=<?= filemtime(__DIR__ . '/../js/gestion.js') ?>"></script>
 <?php include __DIR__ . '/../includes/panel_footer.php'; ?>

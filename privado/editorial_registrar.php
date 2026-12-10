@@ -56,9 +56,10 @@ $titulo  = 'Registrar editorial';
 $seccion = 'gestion';
 include __DIR__ . '/../includes/panel_header.php';
 ?>
-<link href="../css/gestion.css" rel="stylesheet">
+<link href="../css/gestion.css?v=<?= filemtime(__DIR__ . '/../css/gestion.css') ?>" rel="stylesheet">
 
 <div class="gs">
+    <?php boton_volver($volver, (strpos($volver, 'editar') !== false ? 'Editar libro' : 'Registrar nuevo libro')); ?>
     <h1 class="gs-titulo">Registrar editorial</h1>
     <p class="gs-texto">Crea un registro reutilizable para otros libros.</p>
 
@@ -82,5 +83,5 @@ include __DIR__ . '/../includes/panel_header.php';
     modal_exito('Editorial registrada', 'El registro de editorial se guardó correctamente y ya está disponible para utilizarlo al registrar libros.', 'Aceptar', $volver);
 } ?>
 
-<script src="../js/gestion.js"></script>
+<script src="../js/gestion.js?v=<?= filemtime(__DIR__ . '/../js/gestion.js') ?>"></script>
 <?php include __DIR__ . '/../includes/panel_footer.php'; ?>
