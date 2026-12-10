@@ -15,7 +15,7 @@ $titulo  = 'Gestión de biblioteca';
 $seccion = 'gestion';
 include __DIR__ . '/../includes/panel_header.php';
 ?>
-<link href="../css/gestion.css" rel="stylesheet">
+<link href="../css/gestion.css?v=<?= filemtime(__DIR__ . '/../css/gestion.css') ?>" rel="stylesheet">
 
 <div class="gs">
     <h1 class="gs-titulo">Gestión de biblioteca</h1>

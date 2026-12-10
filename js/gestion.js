@@ -183,11 +183,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var libroSel = document.getElementById('id_libro');
     var codigo = document.getElementById('codigo');
     if (libroSel && codigo) {
-        var editado = false;
-        codigo.addEventListener('input', function () { editado = true; });
         libroSel.addEventListener('change', function () {
             var op = libroSel.options[libroSel.selectedIndex];
-            if (!editado && op.dataset.sugerido) codigo.value = op.dataset.sugerido;
+            // Al elegir un libro se pone solo el siguiente código (se puede cambiar a mano)
+            codigo.value = op && op.dataset.sugerido ? op.dataset.sugerido : '';
         });
     }
 
@@ -232,30 +231,21 @@ document.addEventListener('DOMContentLoaded', function () {
     //   data-msg="..."          mensaje cuando el formato no es correcto
     //   data-igual="id"         debe ser igual a otro campo (confirmar contraseña)
     //   data-letra-numero       debe llevar al menos una letra y un número
-    //   data-isbn="original"    ISBN-10 o ISBN-13 con dígito verificador correcto (no revisa el ISBN que ya tenía)
+    //   data-isbn               ISBN de 10 o 13 dígitos
     //   data-max-mb="2"         tamaño máximo del archivo
     //   data-tipos="jpg,png"    extensiones permitidas del archivo
     //   data-menor-igual="id"   no puede ser mayor que otro campo (números o fechas)
     //   data-msg-menor="..."    mensaje para la regla anterior
     //   data-en-lista="..."     el texto debe ser una de las opciones de su <datalist>
     //   data-contador           muestra cuántos caracteres lleva (usa maxlength)
+    //   data-unico="url"        revisa en el servidor que no exista ya (usuario, correo)
+    //   data-msg-ocupado="..."  mensaje cuando ya existe
+    //   data-ver-clave          agrega el botón del ojito para ver u ocultar la contraseña
 
+    // ISBN: 10 o 13 dígitos (puede llevar guiones o espacios; el ISBN-10 puede terminar en X)
     function isbnValido(texto) {
         var isbn = texto.replace(/[\s-]/g, '').toUpperCase();
-        var suma = 0, i;
-        if (/^[0-9]{9}[0-9X]$/.test(isbn)) {
-            for (i = 0; i < 10; i++) {
-                suma += (isbn[i] === 'X' ? 10 : parseInt(isbn[i], 10)) * (10 - i);
-            }
-            return suma % 11 === 0;
-        }
-        if (/^[0-9]{13}$/.test(isbn)) {
-            for (i = 0; i < 13; i++) {
-                suma += parseInt(isbn[i], 10) * (i % 2 === 0 ? 1 : 3);
-            }
-            return suma % 10 === 0;
-        }
-        return false;
+        return /^([0-9]{13}|[0-9]{9}[0-9X])$/.test(isbn);
     }
 
     // Revisa las reglas extra y las deja como error personalizado del campo
@@ -273,14 +263,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 error = 'El archivo debe pesar máximo ' + campo.dataset.maxMb + ' MB.';
             }
         } else if (valor !== '') {
-            if (campo.dataset.isbn !== undefined && valor.replace(/[\s-]/g, '').toUpperCase() !== campo.dataset.isbn && !isbnValido(valor)) {
-                error = 'El ISBN no es válido. Revisa que los dígitos estén bien escritos.';
+            if (campo.dataset.isbn !== undefined && !isbnValido(valor)) {
+                error = 'El ISBN debe tener 10 o 13 dígitos (puede llevar guiones).';
             }
             if (!error && campo.dataset.enLista !== undefined && campo.list) {
                 var existe = Array.prototype.some.call(campo.list.options, function (op) {
                     return op.value.toLowerCase() === valor.toLowerCase();
                 });
                 if (!existe) error = campo.dataset.enLista || 'Elige una opción de la lista.';
+            }
+            if (!error && campo.dataset.ocupado === '1') {
+                error = campo.dataset.msgOcupado || 'Ya está registrado.';
             }
             if (!error && campo.dataset.letraNumero !== undefined && !(/\p{L}/u.test(valor) && /[0-9]/.test(valor))) {
                 error = 'Debe llevar al menos una letra y un número.';
@@ -329,7 +322,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Lugar donde se pone el mensaje (debajo del campo o de su caja)
     function cajaDe(campo) {
-        return campo.closest('.gs-campo-dinero, .gs-buscador') || campo;
+        return campo.closest('.gs-campo-dinero, .gs-buscador, .gs-clave') || campo;
     }
 
     function mostrarError(campo, texto) {
@@ -412,6 +405,57 @@ document.addEventListener('DOMContentLoaded', function () {
         function contar() { contador.textContent = campo.value.length + ' / ' + campo.maxLength; }
         campo.addEventListener('input', contar);
         contar();
+    });
+
+    // Ojito para ver u ocultar la contraseña
+    var ojoAbierto = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var ojoCerrado = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.1 10.1 0 0 1 12 19c-7 0-11-7-11-7a18.5 18.5 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 7 11 7a18.6 18.6 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    document.querySelectorAll('input[data-ver-clave]').forEach(function (campo) {
+        var caja = document.createElement('div');
+        caja.className = 'gs-clave';
+        campo.parentNode.insertBefore(caja, campo);
+        caja.appendChild(campo);
+
+        var boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'gs-ojo';
+        boton.innerHTML = ojoAbierto;
+        boton.setAttribute('aria-label', 'Mostrar contraseña');
+        boton.title = 'Mostrar contraseña';
+        caja.appendChild(boton);
+
+        boton.addEventListener('click', function () {
+            var ver = campo.type === 'password';
+            campo.type = ver ? 'text' : 'password';
+            boton.innerHTML = ver ? ojoCerrado : ojoAbierto;
+            boton.setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            boton.title = ver ? 'Ocultar contraseña' : 'Mostrar contraseña';
+            campo.focus();
+        });
+    });
+
+    // Revisa en el servidor, mientras escribe, si el usuario o el correo ya existen
+    document.querySelectorAll('[data-unico]').forEach(function (campo) {
+        var espera = null;
+        function revisar() {
+            var valor = campo.value.trim();
+            if (valor === '') return;
+            fetch(campo.dataset.unico + '&valor=' + encodeURIComponent(valor), { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    if (campo.value.trim() !== valor) return;   // ya escribió otra cosa
+                    campo.dataset.ocupado = d.existe ? '1' : '0';
+                    validarCampo(campo);
+                })
+                .catch(function () { /* si falla, lo revisa el servidor al guardar */ });
+        }
+        campo.addEventListener('input', function () {
+            campo.dataset.ocupado = '0';
+            clearTimeout(espera);
+            espera = setTimeout(revisar, 400);
+        });
+        campo.addEventListener('blur', revisar);
+        if (campo.value.trim() !== '') revisar();
     });
 
     // Los códigos de ejemplar se escriben en mayúsculas

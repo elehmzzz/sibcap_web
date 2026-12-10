@@ -52,9 +52,10 @@ $titulo  = 'Configuración de multas';
 $seccion = 'gestion';
 include __DIR__ . '/../includes/panel_header.php';
 ?>
-<link href="../css/gestion.css" rel="stylesheet">
+<link href="../css/gestion.css?v=<?= filemtime(__DIR__ . '/../css/gestion.css') ?>" rel="stylesheet">
 
 <div class="gs">
+    <?php boton_volver('gestion.php', 'Gestión'); ?>
     <h1 class="gs-titulo">Configuración de multas</h1>
     <p class="gs-texto">Define cuándo inicia la multa y cuánto se cobra por día de retraso.</p>
 
@@ -99,5 +100,5 @@ include __DIR__ . '/../includes/panel_header.php';
     modal_exito('Configuración actualizada', 'Se guardaron los días de préstamo y la tarifa de multas correctamente.', 'Volver a Gestión', 'gestion.php');
 } ?>
 
-<script src="../js/gestion.js"></script>
+<script src="../js/gestion.js?v=<?= filemtime(__DIR__ . '/../js/gestion.js') ?>"></script>
 <?php include __DIR__ . '/../includes/panel_footer.php'; ?>

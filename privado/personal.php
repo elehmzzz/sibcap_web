@@ -32,9 +32,10 @@ $titulo  = 'Gestionar personal';
 $seccion = 'gestion';
 include __DIR__ . '/../includes/panel_header.php';
 ?>
-<link href="../css/gestion.css" rel="stylesheet">
+<link href="../css/gestion.css?v=<?= filemtime(__DIR__ . '/../css/gestion.css') ?>" rel="stylesheet">
 
 <div class="gs">
+    <?php boton_volver('gestion.php', 'Gestión'); ?>
     <h1 class="gs-titulo mb-4">Gestionar personal</h1>
 
     <div class="d-flex justify-content-between align-items-end mb-4">
@@ -78,5 +79,5 @@ include __DIR__ . '/../includes/panel_header.php';
     </div>
 </div>
 
-<script src="../js/gestion.js"></script>
+<script src="../js/gestion.js?v=<?= filemtime(__DIR__ . '/../js/gestion.js') ?>"></script>
 <?php include __DIR__ . '/../includes/panel_footer.php'; ?>

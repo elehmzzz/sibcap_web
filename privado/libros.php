@@ -41,9 +41,10 @@ $titulo  = 'Gestionar libros';
 $seccion = 'gestion';
 include __DIR__ . '/../includes/panel_header.php';
 ?>
-<link href="../css/gestion.css" rel="stylesheet">
+<link href="../css/gestion.css?v=<?= filemtime(__DIR__ . '/../css/gestion.css') ?>" rel="stylesheet">
 
 <div class="gs">
+    <?php boton_volver('gestion.php', 'Gestión'); ?>
     <h1 class="gs-titulo">Gestionar libros</h1>
     <p class="gs-texto">Consulta los títulos, edita sus datos o gestiona su estado.</p>
 
@@ -79,5 +80,5 @@ include __DIR__ . '/../includes/panel_header.php';
     <?php endif; ?>
 </div>
 
-<script src="../js/gestion.js"></script>
+<script src="../js/gestion.js?v=<?= filemtime(__DIR__ . '/../js/gestion.js') ?>"></script>
 <?php include __DIR__ . '/../includes/panel_footer.php'; ?>
