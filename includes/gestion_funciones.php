@@ -78,26 +78,6 @@ function borrar_portada($ruta) {
 
 // ---------- Validaciones que usan varias páginas ----------
 
-// ISBN-10 o ISBN-13 con dígito verificador correcto (acepta guiones y espacios)
-function isbn_valido($texto) {
-    $isbn = strtoupper(preg_replace('/[\s-]/', '', $texto));
-    $suma = 0;
-    if (preg_match('/^[0-9]{9}[0-9X]$/', $isbn)) {
-        for ($i = 0; $i < 10; $i++) {
-            $digito = ($isbn[$i] === 'X') ? 10 : (int) $isbn[$i];
-            $suma += $digito * (10 - $i);
-        }
-        return $suma % 11 === 0;
-    }
-    if (preg_match('/^[0-9]{13}$/', $isbn)) {
-        for ($i = 0; $i < 13; $i++) {
-            $suma += (int) $isbn[$i] * ($i % 2 === 0 ? 1 : 3);
-        }
-        return $suma % 10 === 0;
-    }
-    return false;
-}
-
 // Fecha real con formato AAAA-MM-DD (rechaza 2026-02-30)
 function fecha_valida($texto) {
     $fecha = DateTime::createFromFormat('!Y-m-d', $texto);
@@ -120,4 +100,11 @@ function existe_id($conexion, $tabla, $columna, $id) {
     mysqli_stmt_bind_param($stmt, "i", $id);
     mysqli_stmt_execute($stmt);
     return mysqli_num_rows(mysqli_stmt_get_result($stmt)) > 0;
+}
+
+// Enlace "← Volver a ..." arriba del título de cada pantalla
+function boton_volver($url, $texto) {
+    echo '<a href="' . e($url) . '" class="gs-volver">';
+    echo '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+    echo 'Volver a ' . e($texto) . '</a>';
 }

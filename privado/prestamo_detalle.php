@@ -98,9 +98,10 @@ $titulo  = 'Detalles del préstamo';
 $seccion = 'prestamos';
 include __DIR__ . '/../includes/panel_header.php';
 ?>
-<link href="../css/gestion.css" rel="stylesheet">
+<link href="../css/gestion.css?v=<?= filemtime(__DIR__ . '/../css/gestion.css') ?>" rel="stylesheet">
 
 <div class="gs">
+    <?php boton_volver('prestamos.php', 'Préstamos'); ?>
     <h1 class="gs-titulo">Detalles del préstamo</h1>
 
     <?php if ($error): ?>
@@ -215,5 +216,5 @@ if ($ok === 'devuelto') {
 }
 ?>
 
-<script src="../js/gestion.js"></script>
+<script src="../js/gestion.js?v=<?= filemtime(__DIR__ . '/../js/gestion.js') ?>"></script>
 <?php include __DIR__ . '/../includes/panel_footer.php'; ?>

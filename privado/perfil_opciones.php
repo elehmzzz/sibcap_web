@@ -13,7 +13,6 @@ include __DIR__ . '/../includes/panel_header.php';
         <?php if ($rol === 'Lector'): ?>
             <a href="perfil_accesibilidad.php">Accesibilidad <i class="bi bi-chevron-right"></i></a>
         <?php endif; ?>
-        <a href="../cambiar_contrasena.php">Cambiar contraseña <i class="bi bi-chevron-right"></i></a>
         <a href="../logout.php">Cerrar sesión <i class="bi bi-chevron-right"></i></a>
     </div>
 

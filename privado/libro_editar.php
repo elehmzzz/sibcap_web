@@ -71,10 +71,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'El título debe tener de 2 a 150 caracteres.';
     } elseif (!preg_match('/[\p{L}0-9]/u', $titulo_libro)) {
         $error = 'El título debe llevar letras o números.';
-    } elseif (!preg_match('/^[0-9X]+$/', $isbn) || (strlen($isbn) !== 10 && strlen($isbn) !== 13)) {
+    } elseif (!preg_match('/^([0-9]{13}|[0-9]{9}[0-9X])$/', $isbn)) {
         $error = 'El ISBN debe tener 10 o 13 dígitos (puede llevar guiones).';
-    } elseif ($isbn !== strtoupper($libro['ISBN']) && !isbn_valido($isbn)) {
-        $error = 'El ISBN no es válido. Revisa que los dígitos estén bien escritos.';
     } elseif ($id_autor === 0) {
         $error = 'Elige un autor de la lista o regístralo primero.';
     } elseif ($id_editorial === 0) {
@@ -133,9 +131,10 @@ $titulo  = 'Editar libro';
 $seccion = 'gestion';
 include __DIR__ . '/../includes/panel_header.php';
 ?>
-<link href="../css/gestion.css" rel="stylesheet">
+<link href="../css/gestion.css?v=<?= filemtime(__DIR__ . '/../css/gestion.css') ?>" rel="stylesheet">
 
 <div class="gs">
+    <?php boton_volver('libros.php', 'Gestionar libros'); ?>
     <h1 class="gs-titulo">Editar libro</h1>
     <p class="gs-texto">Actualiza los datos bibliográficos y la portada.</p>
 
@@ -159,7 +158,7 @@ include __DIR__ . '/../includes/panel_header.php';
 
                 <div class="gs-grupo">
                     <label for="isbn" class="gs-etiqueta">ISBN</label>
-                    <input type="text" name="isbn" id="isbn" class="gs-campo" maxlength="17" pattern="[0-9Xx\- ]{10,17}" data-msg="El ISBN lleva 10 o 13 dígitos (puede llevar guiones)." data-isbn="<?= e(preg_replace('/[\s-]/', '', strtoupper($libro['ISBN']))) ?>" value="<?= e($v_isbn) ?>" required>
+                    <input type="text" name="isbn" id="isbn" class="gs-campo" maxlength="17" pattern="[0-9Xx\- ]{10,17}" data-msg="El ISBN lleva 10 o 13 dígitos (puede llevar guiones)." data-isbn value="<?= e($v_isbn) ?>" required>
                 </div>
 
                 <div class="gs-grupo">
@@ -231,5 +230,5 @@ include __DIR__ . '/../includes/panel_header.php';
     modal_exito('Cambios guardados', 'Los datos del libro se actualizaron correctamente.', 'Volver a Gestionar libros', 'libros.php');
 } ?>
 
-<script src="../js/gestion.js"></script>
+<script src="../js/gestion.js?v=<?= filemtime(__DIR__ . '/../js/gestion.js') ?>"></script>
 <?php include __DIR__ . '/../includes/panel_footer.php'; ?>

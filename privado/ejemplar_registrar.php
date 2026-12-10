@@ -50,14 +50,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Libros con su siguiente código sugerido
+// Una sola consulta: cada libro con el número más alto de sus ejemplares (sirve aunque haya muchos libros)
 $libros = [];
-$res = mysqli_query($conexion, "SELECT Id_Libro, Titulo FROM libro ORDER BY Titulo");
+$res = mysqli_query($conexion, "SELECT l.Id_Libro, l.Titulo,
+                                       IFNULL(MAX(CAST(SUBSTRING_INDEX(e.Folio, '-', -1) AS UNSIGNED)), 0) AS Ultimo
+                                FROM libro l
+                                LEFT JOIN ejemplar e ON e.Id_Libro = l.Id_Libro
+                                GROUP BY l.Id_Libro, l.Titulo
+                                ORDER BY l.Titulo");
 while ($fila = mysqli_fetch_assoc($res)) {
-    $fila['Sugerido'] = siguiente_folio($conexion, $fila['Id_Libro']);
+    // Siguiente código: LIB + id del libro (3 dígitos) + guion + número siguiente (4 dígitos)
+    $fila['Sugerido'] = 'LIB' . str_pad($fila['Id_Libro'], 3, '0', STR_PAD_LEFT) . '-' . str_pad($fila['Ultimo'] + 1, 4, '0', STR_PAD_LEFT);
     $libros[] = $fila;
 }
 
-$elegido = (int) ($_POST['id_libro'] ?? ($_GET['libro'] ?? ($libros[0]['Id_Libro'] ?? 0)));
+// Libro elegido: el del formulario o el que viene en ?libro= (al registrar otro del mismo libro)
+$elegido = (int) ($_POST['id_libro'] ?? ($_GET['libro'] ?? 0));
 $codigoInicial = $_POST['codigo'] ?? '';
 foreach ($libros as $l) {
     if ((int) $l['Id_Libro'] === $elegido && $codigoInicial === '') {
@@ -69,9 +77,10 @@ $titulo  = 'Registrar ejemplar';
 $seccion = 'gestion';
 include __DIR__ . '/../includes/panel_header.php';
 ?>
-<link href="../css/gestion.css" rel="stylesheet">
+<link href="../css/gestion.css?v=<?= filemtime(__DIR__ . '/../css/gestion.css') ?>" rel="stylesheet">
 
 <div class="gs">
+    <?php boton_volver('ejemplares.php', 'Ejemplares'); ?>
     <h1 class="gs-titulo">Registrar ejemplar</h1>
     <p class="gs-texto">Agrega una copia física de un libro existente.</p>
 
@@ -85,7 +94,8 @@ include __DIR__ . '/../includes/panel_header.php';
         <div class="row g-4">
             <div class="col-md-6">
                 <label for="id_libro" class="gs-etiqueta">Libro</label>
-                <select name="id_libro" id="id_libro" class="gs-campo" required>
+                <select name="id_libro" id="id_libro" class="gs-campo" data-buscar="Escribe el título del libro..." required>
+                    <option value="">Seleccionar libro</option>
                     <?php foreach ($libros as $l): ?>
                         <option value="<?= $l['Id_Libro'] ?>" data-sugerido="<?= e($l['Sugerido']) ?>" <?= $elegido === (int) $l['Id_Libro'] ? 'selected' : '' ?>><?= e($l['Titulo']) ?></option>
                     <?php endforeach; ?>
@@ -93,7 +103,7 @@ include __DIR__ . '/../includes/panel_header.php';
             </div>
             <div class="col-md-6">
                 <label for="codigo" class="gs-etiqueta">Código del ejemplar</label>
-                <input type="text" name="codigo" id="codigo" class="gs-campo" minlength="3" maxlength="45" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" data-mayusculas data-msg="Usa letras, números y guiones entre ellos (ej. LIB005-0003)." value="<?= e($codigoInicial) ?>" required>
+                <input type="text" name="codigo" id="codigo" class="gs-campo" placeholder="Se llena solo al elegir el libro" minlength="3" maxlength="45" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" data-mayusculas data-msg="Usa letras, números y guiones entre ellos (ej. LIB005-0003)." value="<?= e($codigoInicial) ?>" required>
                 <p class="gs-nota mt-3">El código debe ser único para identificar esta copia.</p>
             </div>
         </div>
@@ -107,8 +117,19 @@ include __DIR__ . '/../includes/panel_header.php';
 </div>
 
 <?php if (isset($_GET['ok'])) {
-    modal_exito('Registro exitoso', 'El ejemplar ' . $_GET['ok'] . ' se registró correctamente y está disponible.', 'Volver a Gestionar ejemplares', 'ejemplares.php');
+    // Ventana de éxito con opción de seguir registrando ejemplares del mismo libro
+    $libroOk = (int) ($_GET['libro'] ?? 0);
+    echo '<div class="gs-modal abierto">';
+    echo '  <div class="gs-modal-caja" role="dialog" aria-modal="true">';
+    echo '    <h2>Registro exitoso</h2>';
+    echo '    <p>El ejemplar ' . e($_GET['ok']) . ' se registró correctamente y está disponible.</p>';
+    echo '    <div class="gs-modal-botones">';
+    echo '      <a href="ejemplares.php" class="gs-btn gs-btn-borde">Volver a Gestionar ejemplares</a>';
+    echo '      <a href="ejemplar_registrar.php?libro=' . $libroOk . '" class="gs-btn">Registrar otro de este libro</a>';
+    echo '    </div>';
+    echo '  </div>';
+    echo '</div>';
 } ?>
 
-<script src="../js/gestion.js"></script>
+<script src="../js/gestion.js?v=<?= filemtime(__DIR__ . '/../js/gestion.js') ?>"></script>
 <?php include __DIR__ . '/../includes/panel_footer.php'; ?>

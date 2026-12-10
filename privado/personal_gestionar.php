@@ -87,9 +87,10 @@ $titulo  = 'Gestionar trabajador';
 $seccion = 'gestion';
 include __DIR__ . '/../includes/panel_header.php';
 ?>
-<link href="../css/gestion.css" rel="stylesheet">
+<link href="../css/gestion.css?v=<?= filemtime(__DIR__ . '/../css/gestion.css') ?>" rel="stylesheet">
 
 <div class="gs">
+    <?php boton_volver('personal.php', 'Gestionar personal'); ?>
     <h1 class="gs-titulo">Gestionar trabajador</h1>
 
     <div class="gs-cabecera">
@@ -140,5 +141,5 @@ include __DIR__ . '/../includes/panel_header.php';
     modal_exito('Actualización exitosa', 'El tipo de permiso y el estado de ' . $nombreTrabajador . ' se actualizaron correctamente.', 'Volver a Gestionar personal', 'personal.php');
 } ?>
 
-<script src="../js/gestion.js"></script>
+<script src="../js/gestion.js?v=<?= filemtime(__DIR__ . '/../js/gestion.js') ?>"></script>
 <?php include __DIR__ . '/../includes/panel_footer.php'; ?>
