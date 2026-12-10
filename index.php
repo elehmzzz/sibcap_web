@@ -55,7 +55,7 @@ $resLibros = mysqli_query($conexion, $sqlLibros);
             <h2 class="fw-bold titulo">Catálogo rápido</h2>
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <p class="fs-5 texto-secundario m-0">Mira un poco de nuestros libros disponibles.</p>
-                <a href="login.php" class="btn btn-light boton-claro">Ver catálogo completo</a>
+                <a href="catalogo.php" class="btn btn-light boton-claro">Ver catálogo completo</a>
             </div>
 
             <div class="marco-libros row p-3">

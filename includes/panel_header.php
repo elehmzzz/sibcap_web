@@ -33,8 +33,7 @@ if ($rol === 'Lector') {
             'oscuro'    => $pref && $pref['Alto_Contraste'] == 1,   // la columna Alto_Contraste guarda el modo oscuro
         ];
     }
-    $clasesAccesibilidad = ($_SESSION['accesibilidad']['grande'] ? ' acc-grande' : '')
-                         . ($_SESSION['accesibilidad']['oscuro'] ? ' acc-oscuro' : '');
+    $clasesAccesibilidad = ($_SESSION['accesibilidad']['grande'] ? ' acc-grande' : '') . ($_SESSION['accesibilidad']['oscuro'] ? ' acc-oscuro' : '');
 }
 ?>
 <!--   *********************   -->
@@ -49,7 +48,6 @@ if ($rol === 'Lector') {
     <!-- Bootstrap ONLINE -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap OFFLINE -->
-    <link href="../css/bootstrap.min.css" rel="stylesheet">
 
     <!-- archivo de estilos -->
     <link href="/css/estilos.css" rel="stylesheet">
