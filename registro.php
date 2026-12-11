@@ -5,6 +5,11 @@ require_once __DIR__ . '/config2/conexion.php';
 
 $error = '';
 
+// Devuelve lo que el usuario ya había escrito (para no vaciar el formulario si hay error)
+function v($campo) {
+    return htmlspecialchars($_POST[$campo] ?? '');
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // 1) Leer y limpiar
@@ -36,8 +41,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'El teléfono debe tener 10 dígitos.';
     } elseif (!DateTime::createFromFormat('Y-m-d', $fecha_nacimiento) || $fecha_nacimiento > date('Y-m-d')) {
         $error = 'La fecha de nacimiento no es válida.';
-    } elseif (strlen($contrasena) < 6) {
-        $error = 'La contraseña debe tener al menos 6 caracteres.';
+    } elseif (!preg_match('/^[A-Za-z0-9._-]{4,50}$/', $nombre_usuario)) {
+        $error = 'El usuario debe tener de 4 a 50 caracteres (letras, números, punto, guion o guion bajo).';
+    } elseif (!preg_match('/^(?=.*[A-Za-z])(?=.*[0-9]).{8,72}$/', $contrasena)) {
+        $error = 'La contraseña debe tener de 8 a 72 caracteres, con al menos una letra y un número.';
     } elseif ($contrasena !== $confirmar) {
         $error = 'Las contraseñas no coinciden.';
     }
@@ -158,27 +165,27 @@ sort($municipios);
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label for="nombres" class="form-label registro-label">Nombre(s)</label>
-                            <input type="text" name="nombres" id="nombres" class="form-control campo-login solo-letras" placeholder="Juan" maxlength="60" required pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*"title="Solo letras y espacios.">                            
+                            <input type="text" name="nombres" id="nombres" value="<?= v('nombres') ?>" class="form-control campo-login solo-letras" placeholder="Juan" maxlength="60" required pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*" title="Solo letras y espacios.">                            
                         </div>
                         <div class="col-md-6">
                             <label for="correo" class="form-label registro-label">Correo electrónico</label>
-                            <input type="email" name="correo" id="correo" class="form-control campo-login" placeholder="correo@ejemplo.com" maxlength="100" required>
+                            <input type="email" name="correo" id="correo" value="<?= v('correo') ?>" class="form-control campo-login" placeholder="correo@ejemplo.com" maxlength="100" required>
                         </div>
                         <div class="col-md-6">
                             <label for="apellido_paterno" class="form-label registro-label">Apellido paterno</label>
-                            <input type="text" name="apellido_paterno" id="apellido_paterno" class="form-control campo-login solo-letras" placeholder="Hernández" maxlength="60" required pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*"title="Solo letras y espacios.">
+                            <input type="text" name="apellido_paterno" id="apellido_paterno" value="<?= v('apellido_paterno') ?>" class="form-control campo-login solo-letras" placeholder="Hernández" maxlength="60" required pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*" title="Solo letras y espacios.">
                         </div>
                         <div class="col-md-6">
                             <label for="telefono" class="form-label registro-label">Teléfono</label>
-                            <input type="tel" name="telefono" id="telefono" class="form-control campo-login" placeholder="10 dígitos" maxlength="10" inputmode="numeric" pattern="[0-9]{10}" title="Escribe 10 dígitos, solo números.">
+                            <input type="tel" name="telefono" id="telefono" value="<?= v('telefono') ?>" class="form-control campo-login" placeholder="10 dígitos" maxlength="10" inputmode="numeric" pattern="[0-9]{10}" title="Escribe 10 dígitos, solo números.">
                         </div>
                         <div class="col-md-6">
                             <label for="apellido_materno" class="form-label registro-label">Apellido materno</label>
-                            <input type="text" name="apellido_materno" id="apellido_materno" class="form-control campo-login solo-letras" placeholder="Gutiérrez" maxlength="60" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*" title="Solo letras y espacios.">
+                            <input type="text" name="apellido_materno" id="apellido_materno" value="<?= v('apellido_materno') ?>" class="form-control campo-login solo-letras" placeholder="Gutiérrez" maxlength="60" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*" title="Solo letras y espacios.">
                         </div>
                         <div class="col-md-6">
                             <label for="fecha_nacimiento" class="form-label registro-label">Fecha de nacimiento</label>
-                            <input type="date" name="fecha_nacimiento" id="fecha_nacimiento" class="form-control campo-login registro-fecha" required>
+                            <input type="date" name="fecha_nacimiento" id="fecha_nacimiento" value="<?= v('fecha_nacimiento') ?>" class="form-control campo-login registro-fecha" required>
                         </div>
                     </div>
                 </div>
@@ -225,7 +232,7 @@ sort($municipios);
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label for="nombre_usuario" class="form-label registro-label">Nombre de usuario</label>
-                            <input type="text" name="nombre_usuario" id="nombre_usuario" class="form-control campo-login" placeholder="Ej. Juanito123" maxlength="50" required>
+                            <input type="text" name="nombre_usuario" id="nombre_usuario" value="<?= v('nombre_usuario') ?>" class="form-control campo-login" placeholder="Ej. Juanito123" maxlength="50" required>
                         </div>
                         <div class="w-100"></div>
                         <div class="col-md-6">
@@ -347,6 +354,16 @@ sort($municipios);
                 selMun.value  = op.dataset.municipio;
             }
         });
+
+        // Si hubo error, vuelve a dejar elegida la colonia que ya había seleccionado
+        const idCpPrevio = '<?= (int) ($_POST['id_cp'] ?? 0) ?>';
+        const previa = ubicaciones.find(u => String(u.id_cp) === idCpPrevio);
+        if (previa) {
+            inputCp.value = previa.cp;
+            selMun.value  = previa.municipio;
+            llenarColonias(ubicaciones.filter(u => u.cp === previa.cp));
+            selCol.value  = previa.id_cp;
+        }
     </script>
     <!-- script para filtrar letras y números -->
     <script>

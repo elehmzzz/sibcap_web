@@ -19,26 +19,27 @@ function activo($nombreSeccion, $seccion) {
     return $nombreSeccion === $seccion ? 'activo' : '';
 }
 
-// Accesibilidad del lector: se lee una vez por sesión (se cambia en Mi perfil > Accesibilidad)
-$clasesAccesibilidad = '';
-if ($rol === 'Lector') {
-    if (!isset($_SESSION['accesibilidad']['oscuro'])) {
-        require_once __DIR__ . '/../config2/conexion.php';
-        $stmt = mysqli_prepare($conexion, "SELECT Tamano_Texto, Alto_Contraste FROM preferencia_accesibilidad WHERE Id_Lector = ?");
-        mysqli_stmt_bind_param($stmt, "i", $_SESSION['id']);
-        mysqli_stmt_execute($stmt);
-        $pref = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
-        $_SESSION['accesibilidad'] = [
-            'grande'    => $pref && $pref['Tamano_Texto'] === 'grande',
-            'oscuro'    => $pref && $pref['Alto_Contraste'] == 1,   // la columna Alto_Contraste guarda el modo oscuro
-        ];
+// Accesibilidad: se lee una vez por sesión (se cambia en Mi perfil > Accesibilidad)
+// El lector la guarda en preferencia_accesibilidad; el personal en preferencia_accesibilidad_personal
+if (!isset($_SESSION['accesibilidad']['oscuro'])) {
+    require_once __DIR__ . '/../config2/conexion.php';
+    if ($rol === 'Lector') {
+        $sql = "SELECT Tamano_Texto, Alto_Contraste FROM preferencia_accesibilidad WHERE Id_Lector = ?";
+    } else {
+        $sql = "SELECT Tamano_Texto, Alto_Contraste FROM preferencia_accesibilidad_personal WHERE Id_Bibliotecario = ?";
     }
-    $clasesAccesibilidad = ($_SESSION['accesibilidad']['grande'] ? ' acc-grande' : '')
-                         . ($_SESSION['accesibilidad']['oscuro'] ? ' acc-oscuro' : '');
+    $stmt = mysqli_prepare($conexion, $sql);
+    mysqli_stmt_bind_param($stmt, "i", $_SESSION['id']);
+    mysqli_stmt_execute($stmt);
+    $pref = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    // Si todavía no tiene fila, quedan los valores por defecto (normal y sin modo oscuro)
+    $_SESSION['accesibilidad'] = [
+        'grande' => $pref && $pref['Tamano_Texto'] === 'grande',
+        'oscuro' => $pref && $pref['Alto_Contraste'] == 1,   // la columna Alto_Contraste guarda el modo oscuro
+    ];
 }
+$clasesAccesibilidad = ($_SESSION['accesibilidad']['grande'] ? ' acc-grande' : '') . ($_SESSION['accesibilidad']['oscuro'] ? ' acc-oscuro' : '');
 ?>
-<!--   *********************   -->
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -49,7 +50,6 @@ if ($rol === 'Lector') {
     <!-- Bootstrap ONLINE -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap OFFLINE -->
-    <link href="../css/bootstrap.min.css" rel="stylesheet">
 
     <!-- archivo de estilos -->
     <link href="../css/estilos.css" rel="stylesheet">
@@ -57,9 +57,10 @@ if ($rol === 'Lector') {
     <!-- Íconos -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
+
 <body class="panel-body<?= $clasesAccesibilidad ?>">
 
-<!-- Barra superior -->
+<!-- Barra superior header -->
 <div class="panel-topbar d-flex align-items-center px-4">
     <img src="../img/logo.png" alt="Logo SIBCAP" class="panel-logo me-3">
     <span class="panel-marca">SIBCAP</span>
@@ -94,7 +95,8 @@ if ($rol === 'Lector') {
 
         <a href="perfil.php" class="menu-item <?= activo('perfil', $seccion) ?>"><i class="bi bi-person-fill"></i> Mi perfil</a>
 
-        <a href="../logout.php" class="menu-item mt-4"><i class="bi bi-box-arrow-left"></i> Cerrar sesión</a>
+        <!-- Regresa a la parte pública SIN cerrar sesión (cerrar sesión está en Mi perfil > Opciones de cuenta) -->
+        <a href="../index.php" class="menu-item mt-4"><i class="bi bi-house-door"></i> Salir al inicio</a>
     </nav>
 
     <!-- Contenido de cada página -->

@@ -2,6 +2,9 @@
 $titulo  = 'Opciones de cuenta';
 $seccion = 'perfil';
 include __DIR__ . '/../includes/panel_header.php';
+
+// El lector y el personal editan su información en páginas distintas
+$paginaEditar = ($rol === 'Lector') ? 'perfil_editar_lector.php' : 'perfil_editar_personal.php';
 ?>
 <link href="../css/gestion.css" rel="stylesheet">
 
@@ -9,10 +12,8 @@ include __DIR__ . '/../includes/panel_header.php';
     <h1 class="gs-titulo">Opciones de cuenta</h1>
 
     <div class="gs-tarjeta pf-opciones">
-        <a href="perfil_editar.php">Editar información personal <i class="bi bi-chevron-right"></i></a>
-        <?php if ($rol === 'Lector'): ?>
-            <a href="perfil_accesibilidad.php">Accesibilidad <i class="bi bi-chevron-right"></i></a>
-        <?php endif; ?>
+        <a href="<?= $paginaEditar ?>">Editar información personal <i class="bi bi-chevron-right"></i></a>
+        <a href="perfil_accesibilidad.php">Accesibilidad <i class="bi bi-chevron-right"></i></a>
         <a href="../logout.php">Cerrar sesión <i class="bi bi-chevron-right"></i></a>
     </div>
 

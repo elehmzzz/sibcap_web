@@ -11,6 +11,7 @@ $menu = [
     'contacto.php'             => 'Contacto',
 ];
 ?>
+
 <header class="encabezado d-flex flex-wrap justify-content-between align-items-center px-4 py-3">
     <a href="index.php" class="marca text-white text-decoration-none fs-2 fw-bold d-flex align-items-center gap-2">
         <img src="img/logo.png" alt="" width="38" height="38"> SIBCAP
@@ -28,7 +29,7 @@ $menu = [
         <?php endforeach; ?>
 
         <?php if (isset($_SESSION['rol'])): ?>
-            <a href="privado/panel.php" class="text-white text-decoration-none">Panel</a>
+            <a href="privado/panel.php" class="text-white text-decoration-none">Ir al panel</a>
             <a href="logout.php" class="btn btn-light boton-claro">Cerrar sesión</a>
         <?php else: ?>
             <a href="login.php" class="btn btn-light boton-claro">Iniciar sesión</a>

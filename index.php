@@ -29,7 +29,7 @@ $resLibros = mysqli_query($conexion, $sqlLibros);
 <body>
 
     <!-- ENCABEZADO -->
-    <?php include __DIR__ . '../includes/header.php'; ?>
+    <?php include __DIR__ . '/includes/header.php'; ?>
 
 
     <!-- CONTENIDO PRINCIPAL -->
@@ -55,7 +55,7 @@ $resLibros = mysqli_query($conexion, $sqlLibros);
             <h2 class="fw-bold titulo">Catálogo rápido</h2>
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <p class="fs-5 texto-secundario m-0">Mira un poco de nuestros libros disponibles.</p>
-                <a href="login.php" class="btn btn-light boton-claro">Ver catálogo completo</a>
+                <a href="catalogo.php" class="btn btn-light boton-claro">Ver catálogo completo</a>
             </div>
 
             <div class="marco-libros row p-3">
@@ -106,7 +106,7 @@ $resLibros = mysqli_query($conexion, $sqlLibros);
     </main>
 
     <!-- PIE DE PÁGINA -->
-    <?php include __DIR__ . '../includes/footer.php'; ?>
+    <?php include __DIR__ . '/includes/footer.php'; ?>
 
     <!-- Bootstrap JS ONLINE -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

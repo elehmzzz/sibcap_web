@@ -291,3 +291,22 @@ body {
 .acc-oscuro .pf-opciones a:hover { background: #2b3e3d; }
 .acc-oscuro .gs-btn-borde { background: transparent; color: #dce8e4; border-color: #3b5653; }
 .acc-oscuro .gs-btn-borde:hover { background: #243433; color: #dce8e4; }
+/* ============ Detalle del libro ============ */
+.detalle-libro {
+    background: #eef5f0;
+    border: 1px solid #CBD8CC;
+    border-radius: 12px;
+}
+.detalle-portada {
+    width: 100%;
+    aspect-ratio: 2 / 3;      /* proporción de una portada */
+    object-fit: cover;
+}
+.detalle-fila {
+    padding: 0.9rem 0;        /* el espacio entre filas del diseño */
+}
+.detalle-etiqueta {
+    color: #205D61;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
