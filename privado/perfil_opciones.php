@@ -10,9 +10,10 @@ $paginaEditar = ($rol === 'Lector') ? 'perfil_editar_lector.php' : 'perfil_edita
 
 <div class="gs">
     <h1 class="gs-titulo">Opciones de cuenta</h1>
-
+    <!-- OPCION PARA EDITAR CONTRASEÑA: ALEXA -->
     <div class="gs-tarjeta pf-opciones">
         <a href="<?= $paginaEditar ?>">Editar información personal <i class="bi bi-chevron-right"></i></a>
+        <a href="perfil_contrasena.php">Cambiar contraseña <i class="bi bi-chevron-right"></i></a>
         <a href="perfil_accesibilidad.php">Accesibilidad <i class="bi bi-chevron-right"></i></a>
         <a href="../logout.php">Cerrar sesión <i class="bi bi-chevron-right"></i></a>
     </div>
