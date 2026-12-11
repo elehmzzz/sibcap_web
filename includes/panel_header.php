@@ -89,7 +89,33 @@ if ($rol === 'Lector') {
         <?php endif; ?>
 
         <?php if ($rol === 'Administrador'): ?>
-            <a href="gestion.php" class="menu-item <?= activo('gestion', $seccion) ?>"><i class="bi bi-gear"></i> Gestión</a>
+            <?php $pagina = basename($_SERVER['PHP_SELF']);   // página en la que estás ?>
+            <!-- Gestión: al presionarlo se abre el submenú (ya sale abierto dentro de Gestión) -->
+            <details class="menu-grupo" <?= $seccion === 'gestion' ? 'open' : '' ?>>
+                <summary class="menu-item <?= activo('gestion', $seccion) ?>">
+                    <i class="bi bi-gear"></i> Gestión <i class="bi bi-chevron-down menu-flecha"></i>
+                </summary>
+                <div class="submenu">
+                    <a href="gestion.php" class="submenu-item <?= $pagina === 'gestion.php' ? 'activo' : '' ?>">
+                        <i class="bi bi-grid-3x3-gap"></i> Panel de gestión
+                    </a>
+                    <a href="libros.php" class="submenu-item <?= in_array($pagina, ['libros.php', 'libro_registrar.php', 'libro_editar.php', 'autor_registrar.php', 'editorial_registrar.php', 'genero_registrar.php']) ? 'activo' : '' ?>">
+                        <i class="bi bi-book"></i> Gestionar libros
+                    </a>
+                    <a href="ejemplares.php" class="submenu-item <?= in_array($pagina, ['ejemplares.php', 'ejemplar_registrar.php', 'ejemplares_libro.php', 'ejemplar_gestionar.php']) ? 'activo' : '' ?>">
+                        <i class="bi bi-collection"></i> Gestionar ejemplares
+                    </a>
+                    <a href="personal.php" class="submenu-item <?= in_array($pagina, ['personal.php', 'personal_registrar.php', 'personal_gestionar.php']) ? 'activo' : '' ?>">
+                        <i class="bi bi-people"></i> Gestionar personal
+                    </a>
+                    <a href="multas.php" class="submenu-item <?= $pagina === 'multas.php' ? 'activo' : '' ?>">
+                        <i class="bi bi-cash-coin"></i> Tarifa de multas
+                    </a>
+                    <a href="lectores.php" class="submenu-item <?= in_array($pagina, ['lectores.php', 'lector_gestionar.php']) ? 'activo' : '' ?>">
+                        <i class="bi bi-person-lines-fill"></i> Gestionar lectores
+                    </a>
+                </div>
+            </details>
         <?php endif; ?>
 
         <a href="perfil.php" class="menu-item <?= activo('perfil', $seccion) ?>"><i class="bi bi-person-fill"></i> Mi perfil</a>

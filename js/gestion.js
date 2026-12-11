@@ -242,10 +242,11 @@ document.addEventListener('DOMContentLoaded', function () {
     //   data-msg-ocupado="..."  mensaje cuando ya existe
     //   data-ver-clave          agrega el botón del ojito para ver u ocultar la contraseña
 
-    // ISBN: 10 o 13 dígitos (puede llevar guiones o espacios; el ISBN-10 puede terminar en X)
+    // ISBN: solo números y guiones, con 10 o 13 dígitos
     function isbnValido(texto) {
-        var isbn = texto.replace(/[\s-]/g, '').toUpperCase();
-        return /^([0-9]{13}|[0-9]{9}[0-9X])$/.test(isbn);
+        if (!/^[0-9-]+$/.test(texto)) return false;
+        var isbn = texto.replace(/-/g, '');
+        return isbn.length === 10 || isbn.length === 13;
     }
 
     // Revisa las reglas extra y las deja como error personalizado del campo
@@ -456,6 +457,18 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         campo.addEventListener('blur', revisar);
         if (campo.value.trim() !== '') revisar();
+    });
+
+    // En el ISBN solo se pueden escribir números y guiones
+    document.querySelectorAll('[data-isbn]').forEach(function (campo) {
+        campo.addEventListener('input', function () {
+            var limpio = campo.value.replace(/[^0-9-]/g, '');
+            if (limpio !== campo.value) {
+                var pos = campo.selectionStart - (campo.value.length - limpio.length);
+                campo.value = limpio;
+                campo.setSelectionRange(pos, pos);
+            }
+        });
     });
 
     // Los códigos de ejemplar se escriben en mayúsculas

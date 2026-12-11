@@ -58,7 +58,7 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $titulo_libro = trim(preg_replace('/\s+/', ' ', $_POST['titulo'] ?? ''));
     $isbnEscrito  = trim($_POST['isbn'] ?? '');
-    $isbn         = strtoupper(preg_replace('/[\s-]/', '', $isbnEscrito));
+    $isbn         = str_replace('-', '', $isbnEscrito);   // se guarda sin guiones
     $id_autor     = buscar_id($_POST['autor'] ?? '', $autores);
     $id_editorial = buscar_id($_POST['editorial'] ?? '', $editoriales);
     $id_categoria = (int) ($_POST['id_categoria'] ?? 0);
@@ -71,7 +71,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'El título debe tener de 2 a 150 caracteres.';
     } elseif (!preg_match('/[\p{L}0-9]/u', $titulo_libro)) {
         $error = 'El título debe llevar letras o números.';
-    } elseif (!preg_match('/^([0-9]{13}|[0-9]{9}[0-9X])$/', $isbn)) {
+    } elseif (!preg_match('/^[0-9-]+$/', $isbnEscrito)) {
+        $error = 'El ISBN solo puede llevar números y guiones.';
+    } elseif (strlen($isbn) !== 10 && strlen($isbn) !== 13) {
         $error = 'El ISBN debe tener 10 o 13 dígitos (puede llevar guiones).';
     } elseif ($id_autor === 0) {
         $error = 'Elige un autor de la lista o regístralo primero.';
@@ -158,7 +160,7 @@ include __DIR__ . '/../includes/panel_header.php';
 
                 <div class="gs-grupo">
                     <label for="isbn" class="gs-etiqueta">ISBN</label>
-                    <input type="text" name="isbn" id="isbn" class="gs-campo" maxlength="17" pattern="[0-9Xx\- ]{10,17}" data-msg="El ISBN lleva 10 o 13 dígitos (puede llevar guiones)." data-isbn value="<?= e($v_isbn) ?>" required>
+                    <input type="text" name="isbn" id="isbn" class="gs-campo" maxlength="17" inputmode="numeric" pattern="[0-9\-]{10,17}" data-msg="El ISBN solo lleva números y guiones (10 o 13 dígitos)." data-isbn value="<?= e($v_isbn) ?>" required>
                 </div>
 
                 <div class="gs-grupo">

@@ -291,3 +291,49 @@ body {
 .acc-oscuro .pf-opciones a:hover { background: #2b3e3d; }
 .acc-oscuro .gs-btn-borde { background: transparent; color: #dce8e4; border-color: #3b5653; }
 .acc-oscuro .gs-btn-borde:hover { background: #243433; color: #dce8e4; }
+
+/* Submenú desplegable de Gestión (menú lateral del administrador) */
+.menu-grupo { margin-bottom: 14px; }
+.menu-grupo > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    margin-bottom: 0;
+    user-select: none;
+}
+.menu-grupo > summary::-webkit-details-marker { display: none; }
+.menu-grupo > summary:focus-visible { outline: 3px solid rgba(255, 255, 255, 0.5); outline-offset: 2px; }
+.menu-grupo .menu-flecha {
+    margin: 0 0 0 auto !important;
+    font-size: 13px;
+    transition: transform 0.2s;
+}
+.menu-grupo[open] .menu-flecha { transform: rotate(180deg); }
+.submenu {
+    margin: 8px 0 0 14px;
+    padding-left: 10px;
+    border-left: 2px solid rgba(255, 255, 255, 0.35);
+}
+.submenu-item {
+    display: block;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    padding: 7px 10px;
+    margin-bottom: 4px;
+    font-size: 15px;
+    opacity: 0.9;
+}
+.submenu-item i { margin-right: 8px; font-size: 14px; }
+.submenu-item:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    opacity: 1;
+}
+.submenu-item.activo {
+    background: rgba(255, 255, 255, 0.25);
+    color: #fff;
+    font-weight: 600;
+    opacity: 1;
+}
