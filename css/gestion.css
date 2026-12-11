@@ -536,8 +536,7 @@ select.pr-campo, .gs-buscador .pr-campo {
     background: #f0f7f2;
     border-radius: 6px;
     padding: 8px 12px 14px;
-    max-height: 400px;
-    overflow-y: auto;
+    /* ya no lleva barra de desplazamiento: la lista se divide en páginas */
 }
 .pr-tabla table { width: 100%; border-collapse: collapse; }
 .pr-tabla th { font-size: 15px; font-weight: 700; padding: 12px 0 10px; text-align: left; }
@@ -800,3 +799,37 @@ select.pr-campo, .gs-buscador .pr-campo {
 }
 .gs-volver:hover { background: rgba(32, 93, 97, 0.08); color: var(--gs-verde-hover); }
 .gs-volver:focus-visible { outline: 3px solid rgba(32, 93, 97, 0.3); }
+
+/* =========================================================
+   Paginación y filtro en vivo
+   ========================================================= */
+.gs-paginacion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+.gs-pag-info { font-size: 15px; color: var(--gs-texto); }
+.gs-pag-botones { display: flex; gap: 6px; flex-wrap: wrap; }
+.gs-pag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #9cc9b4;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--gs-texto);
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+}
+a.gs-pag:hover { background: #e6f1ea; color: var(--gs-texto); }
+.gs-pag.activo { background: var(--gs-verde); border-color: var(--gs-verde); color: #fff; }
+.gs-pag.deshabilitado { color: #9aaba7; border-color: #d4dbd8; cursor: default; }
+.pr-caja .gs-paginacion { margin-top: 14px; }
+.cargando { opacity: 0.55; transition: opacity 0.15s; pointer-events: none; }

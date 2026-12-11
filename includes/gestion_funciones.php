@@ -108,3 +108,81 @@ function boton_volver($url, $texto) {
     echo '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
     echo 'Volver a ' . e($texto) . '</a>';
 }
+
+// ---------- Paginación ----------
+// Cuántos registros se muestran por página en las listas
+define('POR_PAGINA', 10);
+
+// Prepara la página actual de un resultado de mysqli.
+// Mueve el resultado al primer registro de la página (?pagina=N) y devuelve los datos para paginacion().
+// Uso:  $pag = paginar($resultado);
+//       $n = 0; while ($n++ < POR_PAGINA && ($fila = mysqli_fetch_assoc($resultado))) { ... }
+function paginar($resultado) {
+    $total   = mysqli_num_rows($resultado);
+    $paginas = max(1, (int) ceil($total / POR_PAGINA));
+    $pagina  = (int) ($_GET['pagina'] ?? 1);
+    if ($pagina < 1) $pagina = 1;
+    if ($pagina > $paginas) $pagina = $paginas;
+
+    $inicio = ($pagina - 1) * POR_PAGINA;
+    if ($total > 0) {
+        mysqli_data_seek($resultado, $inicio);
+    }
+
+    return [
+        'total'   => $total,
+        'pagina'  => $pagina,
+        'paginas' => $paginas,
+        'desde'   => $total > 0 ? $inicio + 1 : 0,
+        'hasta'   => min($inicio + POR_PAGINA, $total),
+    ];
+}
+
+// Enlace a otra página conservando los filtros que ya están en la dirección
+function url_pagina($numero) {
+    $parametros = $_GET;
+    $parametros['pagina'] = $numero;
+    return '?' . http_build_query($parametros);
+}
+
+// Dibuja "Mostrando 1–10 de 23" y los botones de páginas
+function paginacion($pag) {
+    if ($pag['total'] === 0) {
+        return;
+    }
+    echo '<nav class="gs-paginacion" aria-label="Páginas de resultados">';
+    echo '<span class="gs-pag-info">Mostrando ' . $pag['desde'] . '–' . $pag['hasta'] . ' de ' . $pag['total'] . '</span>';
+
+    if ($pag['paginas'] > 1) {
+        echo '<div class="gs-pag-botones">';
+
+        // Anterior
+        if ($pag['pagina'] > 1) {
+            echo '<a class="gs-pag" href="' . e(url_pagina($pag['pagina'] - 1)) . '">&lsaquo; Anterior</a>';
+        } else {
+            echo '<span class="gs-pag deshabilitado">&lsaquo; Anterior</span>';
+        }
+
+        // Números: se muestran hasta 5 alrededor de la página actual
+        $primera = max(1, $pag['pagina'] - 2);
+        $ultima  = min($pag['paginas'], $primera + 4);
+        $primera = max(1, $ultima - 4);
+        for ($i = $primera; $i <= $ultima; $i++) {
+            if ($i === $pag['pagina']) {
+                echo '<span class="gs-pag activo" aria-current="page">' . $i . '</span>';
+            } else {
+                echo '<a class="gs-pag" href="' . e(url_pagina($i)) . '">' . $i . '</a>';
+            }
+        }
+
+        // Siguiente
+        if ($pag['pagina'] < $pag['paginas']) {
+            echo '<a class="gs-pag" href="' . e(url_pagina($pag['pagina'] + 1)) . '">Siguiente &rsaquo;</a>';
+        } else {
+            echo '<span class="gs-pag deshabilitado">Siguiente &rsaquo;</span>';
+        }
+
+        echo '</div>';
+    }
+    echo '</nav>';
+}

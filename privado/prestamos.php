@@ -68,6 +68,7 @@ mysqli_stmt_bind_param($stmt, "issiiiisis", $hayBusqueda, $patron, $patron, $idB
                        $hayDesde, $desde, $hayHasta, $hasta);
 mysqli_stmt_execute($stmt);
 $prestamos = mysqli_stmt_get_result($stmt);
+$pag  = paginar($prestamos);   // muestra 10 por página (?pagina=N)
 
 $titulo  = 'Préstamos';
 $seccion = 'prestamos';
@@ -90,7 +91,7 @@ include __DIR__ . '/../includes/panel_header.php';
             <div class="gs-aviso gs-aviso-error"><?= e($errorFecha) ?></div>
         <?php endif; ?>
 
-        <form method="GET" action="prestamos.php" data-validar novalidate>
+        <form method="GET" action="prestamos.php" data-filtro-vivo="#resultados" data-validar novalidate>
             <div class="pr-filtros">
                 <div>
                     <label for="buscar" class="gs-etiqueta">Buscar préstamo</label>
@@ -127,6 +128,7 @@ include __DIR__ . '/../includes/panel_header.php';
             </div>
         </form>
 
+        <div id="resultados">
         <div class="pr-tabla">
             <table>
                 <thead>
@@ -142,7 +144,7 @@ include __DIR__ . '/../includes/panel_header.php';
                 </thead>
                 <tbody>
                     <?php if (mysqli_num_rows($prestamos) > 0): ?>
-                        <?php while ($p = mysqli_fetch_assoc($prestamos)): ?>
+                        <?php $n = 0; while ($n++ < POR_PAGINA && ($p = mysqli_fetch_assoc($prestamos))): ?>
                             <?php
                             // Estado que se muestra
                             $rojo = false;
@@ -175,6 +177,8 @@ include __DIR__ . '/../includes/panel_header.php';
                     <?php endif; ?>
                 </tbody>
             </table>
+        </div>
+            <?php paginacion($pag); ?>
         </div>
     </div>
 </div>

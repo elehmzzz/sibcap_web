@@ -34,6 +34,7 @@ $stmt = mysqli_prepare($conexion, $sql);
 mysqli_stmt_bind_param($stmt, "iiiss", $idCategoria, $idCategoria, $hayBusqueda, $patron, $patron);
 mysqli_stmt_execute($stmt);
 $libros = mysqli_stmt_get_result($stmt);
+$pag  = paginar($libros);   // muestra 10 por página (?pagina=N)
 
 // Desplegable de catálogos (categorías)
 $listaCatalogos = mysqli_query($conexion, "SELECT Id_Categoria, Nombre_Categoria FROM categoria ORDER BY Nombre_Categoria");
@@ -49,7 +50,7 @@ include __DIR__ . '/../includes/panel_header.php';
     <h1 class="gs-titulo">Ejemplares de biblioteca</h1>
     <p class="gs-texto">Consulta las copias físicas de cada libro.</p>
 
-    <form method="GET" action="ejemplares.php" class="gs-filtros">
+    <form method="GET" action="ejemplares.php" data-filtro-vivo="#resultados" class="gs-filtros">
         <input type="search" maxlength="100" name="buscar" class="gs-campo gs-buscar" placeholder="Buscar título o ISBN"
                value="<?= e($buscar) ?>" aria-label="Buscar título o ISBN">
         <select name="catalogo" class="gs-campo gs-desplegable gs-select-centro" data-auto aria-label="Catálogo">
@@ -63,6 +64,7 @@ include __DIR__ . '/../includes/panel_header.php';
 
     <h2 class="gs-seccion">Libros con ejemplares</h2>
 
+    <div id="resultados">
     <div class="gs-tabla">
         <table>
             <thead>
@@ -70,7 +72,7 @@ include __DIR__ . '/../includes/panel_header.php';
             </thead>
             <tbody>
                 <?php if (mysqli_num_rows($libros) > 0): ?>
-                    <?php while ($l = mysqli_fetch_assoc($libros)): ?>
+                    <?php $n = 0; while ($n++ < POR_PAGINA && ($l = mysqli_fetch_assoc($libros))): ?>
                         <tr>
                             <td class="gs-fuerte"><?= e($l['Titulo']) ?></td>
                             <td><?= $l['Registrados'] ?> <?= $l['Registrados'] == 1 ? 'ejemplar registrado' : 'ejemplares registrados' ?></td>
@@ -83,6 +85,8 @@ include __DIR__ . '/../includes/panel_header.php';
                 <?php endif; ?>
             </tbody>
         </table>
+    </div>
+        <?php paginacion($pag); ?>
     </div>
 </div>
 

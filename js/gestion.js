@@ -141,6 +141,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-auto]').forEach(function (campo) {
         campo.addEventListener('change', function () {
             if (campo.dataset.buscar && campo.value === '') return;   // en el buscador, solo al elegir
+            if (campo.form.hasAttribute('data-filtro-vivo')) return;   // ese formulario filtra sin recargar (ver abajo)
             campo.form.submit();
         });
     });
@@ -477,6 +478,77 @@ document.addEventListener('DOMContentLoaded', function () {
             var pos = campo.selectionStart;
             campo.value = campo.value.toUpperCase();
             campo.setSelectionRange(pos, pos);
+        });
+    });
+
+    // ---------- 9) Filtro en vivo y paginación sin recargar la página ----------
+    // Uso: <form method="GET" data-filtro-vivo="#resultados"> y la lista dentro de <div id="resultados">.
+    // Al escribir en el buscador (o cambiar un desplegable o fecha) se pide la misma página
+    // con los filtros y solo se cambia la lista. Sin JavaScript el formulario funciona normal.
+    document.querySelectorAll('form[data-filtro-vivo]').forEach(function (form) {
+        var selector = form.dataset.filtroVivo;
+        var destino = document.querySelector(selector);
+        if (!destino) return;
+        var espera = null;
+        var ultima = 0;
+
+        function cargar(url) {
+            var numero = ++ultima;
+            destino.classList.add('cargando');
+            fetch(url, { credentials: 'same-origin' })
+                .then(function (r) { return r.text(); })
+                .then(function (html) {
+                    if (numero !== ultima) return;          // llegó una búsqueda más nueva
+                    var pagina = new DOMParser().parseFromString(html, 'text/html');
+                    var nueva = pagina.querySelector(selector);
+                    if (!nueva) { window.location.href = url; return; }
+                    destino.innerHTML = nueva.innerHTML;
+                    destino.classList.remove('cargando');
+                    history.replaceState(null, '', url);     // la dirección queda con los filtros
+                })
+                .catch(function () { window.location.href = url; });
+        }
+
+        function filtrar() {
+            // Si el formulario tiene validaciones (ej. fechas), no filtra hasta que estén bien
+            if (form.hasAttribute('data-validar')) {
+                var bien = true;
+                Array.prototype.forEach.call(form.elements, function (campo) {
+                    if (!validarCampo(campo)) bien = false;
+                });
+                if (!bien) return;
+            }
+            var datos = new URLSearchParams(new FormData(form));
+            cargar((form.getAttribute('action') || '') + '?' + datos.toString());   // siempre vuelve a la página 1
+        }
+
+        // Al escribir: espera a que deje de teclear un momento
+        form.addEventListener('input', function (e) {
+            if (e.target.type === 'search' || e.target.type === 'text') {
+                clearTimeout(espera);
+                espera = setTimeout(filtrar, 350);
+            }
+        });
+        // Desplegables y fechas: al momento
+        form.addEventListener('change', function (e) {
+            if (e.target.tagName === 'SELECT' || e.target.type === 'date') {
+                if (e.target.dataset.buscar && e.target.value === '') return;
+                filtrar();
+            }
+        });
+        // Enter o botón "Filtrar"
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            clearTimeout(espera);
+            filtrar();
+        });
+        // Botones de páginas
+        destino.addEventListener('click', function (e) {
+            var enlace = e.target.closest('a.gs-pag');
+            if (!enlace) return;
+            e.preventDefault();
+            cargar(enlace.href);
+            if (destino.getBoundingClientRect().top < 0) destino.scrollIntoView({ behavior: 'smooth' });
         });
     });
 });

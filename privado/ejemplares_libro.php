@@ -41,6 +41,7 @@ $stmt = mysqli_prepare($conexion, "SELECT Id_Ejemplar, Folio, Id_Estado FROM eje
 mysqli_stmt_bind_param($stmt, "iii", $id, $soloDisp, $soloNo);
 mysqli_stmt_execute($stmt);
 $ejemplares = mysqli_stmt_get_result($stmt);
+$pag  = paginar($ejemplares);   // muestra 10 por página (?pagina=N)
 
 // Total registrado del libro (sin filtro)
 $stmt = mysqli_prepare($conexion, "SELECT COUNT(*) AS total FROM ejemplar WHERE Id_Libro = ?");
@@ -62,7 +63,7 @@ include __DIR__ . '/../includes/panel_header.php';
         <div>
             <h2 class="gs-subtitulo mt-0 mb-3"><?= e($libro['Titulo']) ?></h2>
             <p class="mb-4"><?= e($libro['Autor']) ?></p>
-            <form method="GET" action="ejemplares_libro.php">
+            <form method="GET" action="ejemplares_libro.php" data-filtro-vivo="#resultados">
                 <input type="hidden" name="id" value="<?= $id ?>">
                 <select name="estado" class="gs-campo gs-select-centro" style="width:300px" data-auto aria-label="Estado">
                     <option value="todos">Todos los ejemplares</option>
@@ -78,6 +79,7 @@ include __DIR__ . '/../includes/panel_header.php';
 
     <h2 class="gs-seccion">Ejemplares del libro</h2>
 
+    <div id="resultados">
     <div class="gs-tabla">
         <table>
             <thead>
@@ -85,7 +87,7 @@ include __DIR__ . '/../includes/panel_header.php';
             </thead>
             <tbody>
                 <?php if (mysqli_num_rows($ejemplares) > 0): ?>
-                    <?php while ($ej = mysqli_fetch_assoc($ejemplares)): ?>
+                    <?php $n = 0; while ($n++ < POR_PAGINA && ($ej = mysqli_fetch_assoc($ejemplares))): ?>
                         <tr>
                             <td class="gs-fuerte" style="font-size:17px"><?= e($ej['Folio']) ?></td>
                             <td>
@@ -103,6 +105,8 @@ include __DIR__ . '/../includes/panel_header.php';
                 <?php endif; ?>
             </tbody>
         </table>
+    </div>
+        <?php paginacion($pag); ?>
     </div>
 </div>
 
