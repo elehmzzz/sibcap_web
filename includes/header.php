@@ -29,7 +29,7 @@ $menu = [
         <?php endforeach; ?>
 
         <?php if (isset($_SESSION['rol'])): ?>
-            <a href="privado/panel.php" class="text-white text-decoration-none">Panel</a>
+            <a href="privado/panel.php" class="text-white text-decoration-none">Ir al panel</a>
             <a href="logout.php" class="btn btn-light boton-claro">Cerrar sesión</a>
         <?php else: ?>
             <a href="login.php" class="btn btn-light boton-claro">Iniciar sesión</a>
