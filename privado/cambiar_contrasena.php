@@ -2,7 +2,7 @@
 // 1. Iniciar sesión y comprobar la cuenta conectada.
 session_start();
 header('Cache-Control: no-store');
-require_once __DIR__ . '/includes/verificar_clave_lector.php';
+require_once __DIR__ . '/../includes/verificar_clave_lector.php';
 $idCuenta = filter_var($_SESSION['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 if (!$idCuenta) {
     header('Location: login.php');
@@ -36,7 +36,7 @@ if (empty($_SESSION['cambio_contrasena_csrf'])) {
 if (is_file(__DIR__ . '/config2/conexion.php')) {
     try {
         mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-        require_once __DIR__ . '/config2/conexion.php';
+        require_once __DIR__ . '/../config2/conexion.php';
         if (!isset($conexion) || !($conexion instanceof mysqli)) {
             throw new RuntimeException('La configuración debe crear $conexion con MySQLi.');
         }
