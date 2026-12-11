@@ -50,14 +50,15 @@ if ($rol === 'Lector') {
     <!-- Bootstrap OFFLINE -->
 
     <!-- archivo de estilos -->
-    <link href="/css/estilos.css" rel="stylesheet">
-    <link href="/css/acerca.css" rel="stylesheet">
+    <link href="../css/estilos.css" rel="stylesheet">
+    <link href="../css/acerca.css" rel="stylesheet">
     <!-- Íconos -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
+
 <body class="panel-body<?= $clasesAccesibilidad ?>">
 
-<!-- Barra superior -->
+<!-- Barra superior header -->
 <div class="panel-topbar d-flex align-items-center px-4">
     <img src="../img/logo.png" alt="Logo SIBCAP" class="panel-logo me-3">
     <span class="panel-marca">SIBCAP</span>

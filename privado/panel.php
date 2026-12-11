@@ -14,6 +14,8 @@ if ($_SESSION['rol'] === 'Lector') {
 
 require_once __DIR__ . '/../config2/conexion.php';
 require_once __DIR__ . '/../includes/gestion_funciones.php';
+include __DIR__ . '/../includes/panel_header.php';
+
 
 // Conteos de arriba
 $conteo = mysqli_fetch_assoc(mysqli_query($conexion, "SELECT IFNULL(SUM(Id_Estatus = 1 AND Vencido = 0), 0) AS vigentes, IFNULL(SUM(Id_Estatus = 1 AND Vencido = 1), 0) AS vencidos, (SELECT COUNT(*) FROM lector WHERE Estado = 'activo') AS lectores FROM vista_prestamos"));
@@ -43,7 +45,6 @@ $prestamos = mysqli_stmt_get_result($stmt);
 
 $titulo  = 'Panel principal';
 $seccion = 'panel';
-include __DIR__ . './includes/panel_header.php';
 ?>
 
 <link href="../css/gestion.css" rel="stylesheet">
