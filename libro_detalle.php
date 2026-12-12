@@ -2,24 +2,15 @@
 session_start();
 require_once __DIR__ . '/config2/conexion.php';
 
-// Id del libro que llega desde catalogo.php (?id=5)
-$id = (int) ($_GET['id'] ?? 0);
+$idLibro = (int) ($_GET['id'] ?? 0);
 
-// Si no llegó un id válido, regresamos al catálogo
-if ($id <= 0) {
-    header('Location: catalogo.php');
-    exit;
-}
-
-// Buscamos ese libro en la vista
-$sql = "SELECT Titulo, Autor, Nombre_Categoria, Ejemplares_Disponibles, ISBN, Sinopsis, Portada_URL
+$sql = "SELECT Id_Libro, Titulo, Autor, Nombre_Categoria, ISBN, Sinopsis, Ejemplares_Total, Ejemplares_Disponibles, Portada_URL
         FROM vista_libros
         WHERE Id_Libro = ?";
 $stmt = mysqli_prepare($conexion, $sql);
-mysqli_stmt_bind_param($stmt, "i", $id);
+mysqli_stmt_bind_param($stmt, "i", $idLibro);
 mysqli_stmt_execute($stmt);
-$resultado = mysqli_stmt_get_result($stmt);
-$libro = mysqli_fetch_assoc($resultado);   // null si no existe
+$libro = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -43,70 +34,46 @@ $libro = mysqli_fetch_assoc($resultado);   // null si no existe
 
     <!-- CONTENIDO PRINCIPAL -->
     <main class="container py-5">
-        <h2 class="fw-bold titulo mb-4">Detalles del libro</h2>
+        <h2 class="fw-bold titulo">Detalles del libro</h2>
+        <p class="texto-secundario mb-4">Consulta la disponibilidad del libro.</p>
 
         <?php if ($libro): ?>
-            <div class="detalle-libro p-4">
+            <div class="marco-catalogo p-4 mb-4">
                 <div class="row g-4">
-
-                    <!-- PORTADA -->
                     <div class="col-md-4 col-lg-3">
                         <?php if (!empty($libro['Portada_URL'])): ?>
+                            <!-- Si la imagen no carga, se oculta y aparece el recuadro con el título -->
                             <img src="https://sibcap.com/app_sibcap/<?= htmlspecialchars($libro['Portada_URL']) ?>"
-                                 alt="Portada de <?= htmlspecialchars($libro['Titulo']) ?>" class="detalle-portada">
-                        <?php else: ?>
-                            <div class="detalle-portada libro-sin-portada"><?= htmlspecialchars($libro['Titulo']) ?></div>
+                                alt="Portada de <?= htmlspecialchars($libro['Titulo']) ?>"
+                                class="img-fluid rounded shadow-sm w-100"
+                                onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');">
                         <?php endif; ?>
+
+                        <div class="libro-sin-portada rounded w-100 d-flex align-items-center justify-content-center text-center p-3 <?= !empty($libro['Portada_URL']) ? 'd-none' : '' ?>"
+                            style="aspect-ratio: 2 / 3;">
+                            <?= htmlspecialchars($libro['Titulo']) ?>
+                        </div>
                     </div>
-
-                    <!-- DATOS -->
-                    <div class="col-md-8 col-lg-9">
-                        <h3 class="fw-bold titulo mb-4"><?= htmlspecialchars($libro['Titulo']) ?></h3>
-
-                        <div class="row detalle-fila">
-                            <div class="col-4 col-lg-3 detalle-etiqueta">Autor</div>
-                            <div class="col-8 col-lg-9"><?= htmlspecialchars($libro['Autor']) ?></div>
-                        </div>
-                        <div class="row detalle-fila">
-                            <div class="col-4 col-lg-3 detalle-etiqueta">Género</div>
-                            <div class="col-8 col-lg-9"><?= htmlspecialchars($libro['Nombre_Categoria']) ?></div>
-                        </div>
-                        <div class="row detalle-fila">
-                            <div class="col-4 col-lg-3 detalle-etiqueta">Disponibles</div>
-                            <div class="col-8 col-lg-9">
-                                <?php if ((int) $libro['Ejemplares_Disponibles'] > 0): ?>
-                                    <?= (int) $libro['Ejemplares_Disponibles'] ?>
-                                <?php else: ?>
-                                    <span class="text-danger fw-semibold">Sin ejemplares disponibles</span>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-                        <div class="row detalle-fila">
-                            <div class="col-4 col-lg-3 detalle-etiqueta">ISBN</div>
-                            <div class="col-8 col-lg-9"><?= htmlspecialchars($libro['ISBN'] ?? 'Sin ISBN') ?></div>
-                        </div>
-
-                        <h5 class="detalle-etiqueta fs-6 mt-4 mb-2">Descripción</h5>
-                        <p class="mb-0">
-                            <?= !empty($libro['Sinopsis']) ? htmlspecialchars($libro['Sinopsis']) : 'Este libro aún no tiene descripción.' ?>
-                        </p>
+                    <div class="col-md-9">
+                        <h3 class="fw-bold titulo"><?= htmlspecialchars($libro['Titulo']) ?></h3>
+                        <p class="mb-1"><strong>Autor:</strong> <?= htmlspecialchars($libro['Autor'] ?? '') ?></p>
+                        <p class="mb-1"><strong>Género:</strong> <?= htmlspecialchars($libro['Nombre_Categoria'] ?? '') ?></p>
+                        <p class="mb-1"><strong>ISBN:</strong> <?= htmlspecialchars($libro['ISBN'] ?? '') ?></p>
+                        <p class="mb-3"><strong>Disponibles:</strong> <?= (int) $libro['Ejemplares_Disponibles'] ?> de <?= (int) $libro['Ejemplares_Total'] ?></p>
+                        <p><?= nl2br(htmlspecialchars($libro['Sinopsis'] ?? '')) ?></p>
                     </div>
-                </div>
-
-                <!-- BOTÓN -->
-                <div class="text-end mt-4">
-                    <a href="catalogo.php" class="btn boton-verde px-5">Volver al catálogo</a>
                 </div>
             </div>
-
         <?php else: ?>
-            <!-- El id no existe en la base -->
-            <div class="detalle-libro text-center py-5">
+            <div class="marco-catalogo p-4 text-center py-5 mb-4">
                 <p class="fw-bold fs-5 mb-1">Libro no encontrado</p>
-                <p class="texto-secundario">El libro que buscas no existe o fue eliminado.</p>
-                <a href="catalogo.php" class="btn boton-verde">Volver al catálogo</a>
+                <p class="texto-secundario">No existe un libro con ese número.</p>
             </div>
         <?php endif; ?>
+
+        <div class="text-end">
+            <a href="catalogo.php" class="btn boton-verde fw-bold px-5 py-2">Volver al catálogo</a>
+        </div>
     </main>
 
     <!-- PIE DE PÁGINA -->
@@ -114,5 +81,7 @@ $libro = mysqli_fetch_assoc($resultado);   // null si no existe
 
     <!-- Bootstrap JS ONLINE -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Bootstrap JS OFFLINE (quita el comentario si no tienes internet) -->
+    <!-- <script src="js/bootstrap.bundle.min.js"></script> -->
 </body>
 </html>
