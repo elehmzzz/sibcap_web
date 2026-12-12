@@ -38,6 +38,7 @@ $stmt = mysqli_prepare($conexion, $sql);
 mysqli_stmt_bind_param($stmt, "issii", $hayBusqueda, $patron, $patron, $soloActivo, $soloInactivo);
 mysqli_stmt_execute($stmt);
 $lectores = mysqli_stmt_get_result($stmt);
+$pag  = paginar($lectores);   // muestra 10 por página (?pagina=N)
 
 $titulo  = 'Gestionar lectores';
 $seccion = 'gestion';
@@ -51,7 +52,7 @@ include __DIR__ . '/../includes/panel_header.php';
     <h2 class="gs-subtitulo mt-0">Lectores registrados</h2>
     <p class="mb-3" style="font-size:17px">Consulta cuentas y administra su acceso.</p>
 
-    <form method="GET" action="lectores.php" class="row g-4 mb-4">
+    <form method="GET" action="lectores.php" data-filtro-vivo="#resultados" class="row g-4 mb-4">
         <div class="col-md-7">
             <label for="buscar" class="gs-etiqueta">Buscar lector</label>
             <input type="search" maxlength="100" name="buscar" id="buscar" class="gs-campo" placeholder="Buscar por nombre o usuario..." value="<?= e($buscar) ?>">
@@ -66,6 +67,7 @@ include __DIR__ . '/../includes/panel_header.php';
         </div>
     </form>
 
+    <div id="resultados">
     <div class="gs-tabla">
         <table>
             <thead>
@@ -73,7 +75,7 @@ include __DIR__ . '/../includes/panel_header.php';
             </thead>
             <tbody>
                 <?php if (mysqli_num_rows($lectores) > 0): ?>
-                    <?php while ($l = mysqli_fetch_assoc($lectores)): ?>
+                    <?php $n = 0; while ($n++ < POR_PAGINA && ($l = mysqli_fetch_assoc($lectores))): ?>
                         <tr>
                             <td>
                                 <div class="gs-fuerte" style="font-size:17px"><?= e($l['Nombres'] . ' ' . $l['Apellido_Paterno']) ?></div>
@@ -97,6 +99,8 @@ include __DIR__ . '/../includes/panel_header.php';
                 <?php endif; ?>
             </tbody>
         </table>
+    </div>
+        <?php paginacion($pag); ?>
     </div>
 </div>
 
