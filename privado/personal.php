@@ -27,6 +27,7 @@ $stmt = mysqli_prepare($conexion, "SELECT Id_Bibliotecario, Nombres, Apellido_Pa
 mysqli_stmt_bind_param($stmt, "ii", $rolFiltro, $rolFiltro);
 mysqli_stmt_execute($stmt);
 $personal = mysqli_stmt_get_result($stmt);
+$pag  = paginar($personal);   // muestra 10 por página (?pagina=N)
 
 $titulo  = 'Gestionar personal';
 $seccion = 'gestion';
@@ -39,7 +40,7 @@ include __DIR__ . '/../includes/panel_header.php';
     <h1 class="gs-titulo mb-4">Gestionar personal</h1>
 
     <div class="d-flex justify-content-between align-items-end mb-4">
-        <form method="GET" action="personal.php">
+        <form method="GET" action="personal.php" data-filtro-vivo="#resultados">
             <label for="rol" class="gs-etiqueta">Filtrar por rol</label>
             <select name="rol" id="rol" class="gs-campo" style="width:350px" data-auto>
                 <option value="0">Todos los trabajadores</option>
@@ -50,6 +51,7 @@ include __DIR__ . '/../includes/panel_header.php';
         <a href="personal_registrar.php" class="gs-btn gs-btn-ancho mb-1">+ Registrar personal</a>
     </div>
 
+    <div id="resultados">
     <div class="gs-tabla">
         <table>
             <thead>
@@ -57,7 +59,7 @@ include __DIR__ . '/../includes/panel_header.php';
             </thead>
             <tbody>
                 <?php if (mysqli_num_rows($personal) > 0): ?>
-                    <?php while ($p = mysqli_fetch_assoc($personal)): ?>
+                    <?php $n = 0; while ($n++ < POR_PAGINA && ($p = mysqli_fetch_assoc($personal))): ?>
                         <tr>
                             <td class="gs-fuerte" style="font-size:17px"><?= e($p['Nombres'] . ' ' . $p['Apellido_Paterno']) ?></td>
                             <td><?= (int) $p['Id_Tipo_Usuario'] === 1 ? 'Administrador' : 'Bibliotecario' ?></td>
@@ -76,6 +78,8 @@ include __DIR__ . '/../includes/panel_header.php';
                 <?php endif; ?>
             </tbody>
         </table>
+    </div>
+        <?php paginacion($pag); ?>
     </div>
 </div>
 
