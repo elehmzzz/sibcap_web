@@ -14,12 +14,11 @@ if ($_SESSION['rol'] === 'Lector') {
 
 require_once __DIR__ . '/../config2/conexion.php';
 require_once __DIR__ . '/../includes/gestion_funciones.php';
+include __DIR__ . '/../includes/panel_header.php';
+
 
 // Conteos de arriba
-$conteo = mysqli_fetch_assoc(mysqli_query($conexion, "SELECT IFNULL(SUM(Id_Estatus = 1 AND Vencido = 0), 0) AS vigentes,
-                                                              IFNULL(SUM(Id_Estatus = 1 AND Vencido = 1), 0) AS vencidos,
-                                                              (SELECT COUNT(*) FROM lector WHERE Estado = 'activo') AS lectores
-                                                       FROM vista_prestamos"));
+$conteo = mysqli_fetch_assoc(mysqli_query($conexion, "SELECT IFNULL(SUM(Id_Estatus = 1 AND Vencido = 0), 0) AS vigentes, IFNULL(SUM(Id_Estatus = 1 AND Vencido = 1), 0) AS vencidos, (SELECT COUNT(*) FROM lector WHERE Estado = 'activo') AS lectores FROM vista_prestamos"));
 
 // Filtros: botón elegido => condición
 $filtros = [
@@ -38,12 +37,7 @@ $hayBusqueda = ($buscar !== '') ? 1 : 0;
 $patron      = "%$buscar%";
 $idBuscado   = (int) preg_replace('/[^0-9]/', '', $buscar);   // "P003" o "3" -> 3
 
-$sql = "SELECT Id_Prestamo, Lector, Fecha_Devolucion, Id_Estatus, Vencido, Multa,
-               DATEDIFF(Fecha_Devolucion, CURDATE()) AS Dias
-        FROM vista_prestamos
-        WHERE " . $filtros[$filtro][1] . "
-          AND (? = 0 OR Lector LIKE ? OR Id_Prestamo = ?)
-        ORDER BY Fecha_Devolucion";
+$sql = "SELECT Id_Prestamo, Lector, Fecha_Devolucion, Id_Estatus, Vencido, Multa, DATEDIFF(Fecha_Devolucion, CURDATE()) AS Dias FROM vista_prestamos WHERE " . $filtros[$filtro][1] . " AND (? = 0 OR Lector LIKE ? OR Id_Prestamo = ?) ORDER BY Fecha_Devolucion";
 $stmt = mysqli_prepare($conexion, $sql);
 mysqli_stmt_bind_param($stmt, "isi", $hayBusqueda, $patron, $idBuscado);
 mysqli_stmt_execute($stmt);
@@ -51,8 +45,8 @@ $prestamos = mysqli_stmt_get_result($stmt);
 
 $titulo  = 'Panel principal';
 $seccion = 'panel';
-include __DIR__ . '/../includes/panel_header.php';
 ?>
+
 <link href="../css/gestion.css" rel="stylesheet">
 
 <div class="gs">

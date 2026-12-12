@@ -1,13 +1,8 @@
 <?php
 session_start();
 
-// Solo el lector tiene preferencias de accesibilidad
 if (!isset($_SESSION['rol'])) {
     header('Location: ../login.php');
-    exit;
-}
-if ($_SESSION['rol'] !== 'Lector') {
-    header('Location: perfil.php');
     exit;
 }
 
@@ -17,11 +12,18 @@ require_once __DIR__ . '/../includes/gestion_funciones.php';
 $id = (int) $_SESSION['id'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $tamano    = isset($_POST['texto_grande']) ? 'grande' : 'normal';
-    $oscuro    = isset($_POST['modo_oscuro']) ? 1 : 0;   // se guarda en la columna Alto_Contraste
+    $tamano = isset($_POST['texto_grande']) ? 'grande' : 'normal';
+    $oscuro = isset($_POST['modo_oscuro']) ? 1 : 0;   // se guarda en la columna Alto_Contraste
 
-    $stmt = mysqli_prepare($conexion, "INSERT INTO preferencia_accesibilidad (Id_Lector, Tamano_Texto, Alto_Contraste) VALUES (?, ?, ?)
-                                       ON DUPLICATE KEY UPDATE Tamano_Texto = VALUES(Tamano_Texto), Alto_Contraste = VALUES(Alto_Contraste)");
+    // El lector guarda en preferencia_accesibilidad; el personal en preferencia_accesibilidad_personal
+    if ($_SESSION['rol'] === 'Lector') {
+        $sql = "INSERT INTO preferencia_accesibilidad (Id_Lector, Tamano_Texto, Alto_Contraste) VALUES (?, ?, ?)
+                ON DUPLICATE KEY UPDATE Tamano_Texto = VALUES(Tamano_Texto), Alto_Contraste = VALUES(Alto_Contraste)";
+    } else {
+        $sql = "INSERT INTO preferencia_accesibilidad_personal (Id_Bibliotecario, Tamano_Texto, Alto_Contraste) VALUES (?, ?, ?)
+                ON DUPLICATE KEY UPDATE Tamano_Texto = VALUES(Tamano_Texto), Alto_Contraste = VALUES(Alto_Contraste)";
+    }
+    $stmt = mysqli_prepare($conexion, $sql);
     mysqli_stmt_bind_param($stmt, "isi", $id, $tamano, $oscuro);
     mysqli_stmt_execute($stmt);
 

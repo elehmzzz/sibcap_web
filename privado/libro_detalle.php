@@ -1,17 +1,14 @@
 <?php
 $titulo  = 'Detalles del libro';
 $seccion = 'catalogo';
-include __DIR__ . '/../includes/panel_header.php';
 
 require_once __DIR__ . '/../config2/conexion.php';
+include __DIR__ . '/../includes/panel_header.php';
 
 $idLibro = (int) ($_GET['id'] ?? 0);
 
 // Datos del libro con sus ejemplares totales y disponibles (vienen de la vista)
-$sql = "SELECT Id_Libro, Titulo, Autor, Nombre_Categoria, ISBN, Sinopsis, Fecha_Adquisicion,
-               Ejemplares_Total, Ejemplares_Disponibles
-        FROM vista_libros
-        WHERE Id_Libro = ?";
+$sql = "SELECT Id_Libro, Titulo, Autor, Nombre_Categoria, ISBN, Sinopsis, Fecha_Adquisicion, Ejemplares_Total, Ejemplares_Disponibles FROM vista_libros WHERE Id_Libro = ?";
 $stmt = mysqli_prepare($conexion, $sql);
 mysqli_stmt_bind_param($stmt, "i", $idLibro);
 mysqli_stmt_execute($stmt);

@@ -111,6 +111,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <?php if (isset($_GET['registro']) && $_GET['registro'] === 'ok'): ?>
                             <div class="alert alert-success py-2">Cuenta creada. Ya puedes iniciar sesión.</div>
                         <?php endif; ?>
+                        <?php if (isset($_GET['recuperada']) && $_GET['recuperada'] === 'ok'): ?>
+                            <div class="alert alert-success py-2">Contraseña actualizada. Ya puedes iniciar sesión.</div>
+                        <?php endif; ?>
                         <?php if ($error): ?>
                             <div class="alert alert-danger py-2"><?= htmlspecialchars($error) ?></div>
                         <?php endif; ?>
@@ -128,10 +131,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </button>
                         </div>
                         <button type="submit" class="btn boton-verde px-5 mt-3">Iniciar sesión</button>
-                    </form>
+                        <p class="mt-3 mb-0">
+                            <a href="recuperar_contrasena.php" class="enlace-verde">¿Olvidaste tu contraseña?</a>
+                        </p>                    </form>
                     <p class="mt-4 mb-0">
                         ¿No tienes cuenta? <a href="registro.php" class="fw-bold enlace-verde">Regístrate como lector</a>
                     </p>
+                    
                 </div>
             </div>
             
