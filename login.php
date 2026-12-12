@@ -15,9 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
 
         // 1) Buscar en bibliotecario
-        $sql = "SELECT Id_Bibliotecario, Nombres, Contrasenia, Id_Tipo_Usuario, Estado
-                FROM bibliotecario
-                WHERE Nombre_Usuario = ?";
+        $sql = "SELECT Id_Bibliotecario, Nombres, Contrasenia, Id_Tipo_Usuario, Estado FROM bibliotecario WHERE Nombre_Usuario = ?";
         $stmt = $conexion->prepare($sql);
         $stmt->bind_param('s', $usuario);
         $stmt->execute();
@@ -32,15 +30,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['id']     = $fila['Id_Bibliotecario'];
                 $_SESSION['nombre'] = $fila['Nombres'];
                 $_SESSION['rol'] = ($fila['Id_Tipo_Usuario'] == 1) ? 'Administrador' : 'Empleado';
-                header('Location: index.php');
+                header('Location: ./privado/panel.php');
                 exit;
             }
         } else {
 
             // 2) Si no es bibliotecario, buscar en lector
-            $sql = "SELECT Id_Lector, Nombres, Contrasenia, Estado
-                    FROM lector
-                    WHERE Nombre_Usuario = ?";
+            $sql = "SELECT Id_Lector, Nombres, Contrasenia, Estado FROM lector WHERE Nombre_Usuario = ?";
             $stmt = $conexion->prepare($sql);
             $stmt->bind_param('s', $usuario);
             $stmt->execute();
@@ -55,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['id']     = $fila['Id_Lector'];
                     $_SESSION['nombre'] = $fila['Nombres'];
                     $_SESSION['rol']    = 'Lector';
-                    header('Location: index.php');
+                    header('Location: ./privado/panel.php');
                     exit;
                 }
             } else {

@@ -80,7 +80,9 @@ $clasesAccesibilidad = ($_SESSION['accesibilidad']['grande'] ? ' acc-grande' : '
         <?php if ($rol !== 'Lector'): ?>
             <a href="panel.php" class="menu-item <?= activo('panel', $seccion) ?>"><i class="bi bi-grid"></i> Panel principal</a>
         <?php endif; ?>
-        <a href="<?= $rol === 'Lector' ? '../catalogo.php' : 'ejemplares.php' ?>" class="menu-item <?= activo('catalogo', $seccion) ?>"><i class="bi bi-book"></i> Catálogo</a>
+
+        <!-- El lector va al catálogo privado; el personal a ejemplares -->
+        <a href="<?= $rol === 'Lector' ? 'catalogo_privado.php' : 'ejemplares.php' ?>" class="menu-item <?= activo('catalogo', $seccion) ?>"><i class="bi bi-book"></i> Catálogo</a>
 
         <?php if ($rol === 'Lector'): ?>
             <a href="mis_prestamos.php" class="menu-item <?= activo('mis_prestamos', $seccion) ?>"><i class="bi bi-journal-bookmark"></i> Mis préstamos</a>

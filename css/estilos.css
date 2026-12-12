@@ -310,3 +310,11 @@ body {
     font-weight: 700;
     font-size: 0.9rem;
 }
+/* El menú lateral conserva su ancho y el contenido no lo empuja */
+.panel-sidebar {
+    width: 210px;
+    flex-shrink: 0;
+}
+.panel-contenido {
+    min-width: 0;
+}
