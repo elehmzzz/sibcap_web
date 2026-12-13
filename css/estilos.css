@@ -277,6 +277,7 @@ body {
 .acc-oscuro .pr-caja,
 .acc-oscuro .pr-detalle,
 .acc-oscuro .mp-fila,
+.acc-oscuro .pr-mas-caja,
 .acc-oscuro .gs-modal-caja { background: #1d2928; color: #dce8e4; }
 .acc-oscuro .gs-campo,
 .acc-oscuro .pr-campo,
@@ -336,6 +337,7 @@ body {
     color: #fff;
     font-weight: 600;
     opacity: 1;
+}
 /* ============ Detalle del libro ============ */
 .detalle-libro {
     background: #eef5f0;
@@ -359,6 +361,18 @@ body {
 .panel-sidebar {
     width: 210px;
     flex-shrink: 0;
+}
+/* Barra de arriba y menú fijos: al bajar solo se mueve el contenido */
+.panel-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.panel-sidebar {
+    position: sticky;
+    top: 95px;                     /* justo debajo de la barra de arriba */
+    height: calc(100vh - 95px);
+    overflow-y: auto;              /* si el menú no cabe, se mueve solo el menú */
 }
 .panel-contenido {
     min-width: 0;

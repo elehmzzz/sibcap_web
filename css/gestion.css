@@ -531,7 +531,26 @@ select.pr-campo, .gs-buscador .pr-campo {
     gap: 22px;
     margin-bottom: 20px;
 }
-.pr-fechas { grid-template-columns: 1fr 1fr 1fr auto auto; align-items: end; gap: 14px; }
+/* Filtro por fechas de Préstamos */
+.pr-periodo {
+    border: 1px solid #c9ddd4;
+    border-radius: 8px;
+    padding: 14px 16px 16px;
+    margin-bottom: 20px;
+}
+.pr-periodo legend { float: none; width: auto; padding: 0 6px; margin-bottom: 8px; }
+.pr-periodo-tipo { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-bottom: 14px; }
+.pr-periodo-tipo label { cursor: pointer; }
+.pr-atajos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.pr-periodo-fila { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.pr-periodo-fila > div { flex: 0 1 200px; }
+.pr-frase-fechas {
+    background: #e6f1ea;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    font-weight: 600;
+}
 .pr-tabla {
     background: #f0f7f2;
     border-radius: 6px;
@@ -632,26 +651,35 @@ select.pr-campo, .gs-buscador .pr-campo {
 .gs-modal-botones .pr-dos { flex: 0 1 220px; }
 
 @media (max-width: 992px) {
-    .pr-resumen, .pr-filtros, .pr-fechas, .pr-rejilla, .pr-detalle-datos, .pr-resumen-caja { grid-template-columns: 1fr; }
+    .pr-resumen, .pr-filtros, .pr-rejilla, .pr-detalle-datos, .pr-resumen-caja { grid-template-columns: 1fr; }
     .pr-resumen .gs-btn { margin-left: 0; width: 100%; }
 }
 
 /* =========================================================
-   Panel principal (bibliotecario y administrador)
+   "Ver más": detalles que se abren debajo de un préstamo
+   (Préstamos del personal y Mis préstamos del lector)
    ========================================================= */
 .pn-resumen { grid-template-columns: 1fr 1fr 1fr; }
-.pn-filtros {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 12px;
-    margin-bottom: 20px;
+button.pr-btn-detalle { font-family: inherit; cursor: pointer; }
+.pr-mas td { padding: 0 0 12px !important; }
+.pr-mas-caja {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px 20px;
+    margin: 0;
+    background: #fff;
+    border: 1px solid #c9ddd4;
+    border-radius: 8px;
+    padding: 14px 16px;
 }
-.pn-buscar { flex: 1 1 320px; }
-.pn-filtros .gs-btn { min-width: 100px; }
+.pr-mas-caja dt { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.pr-mas-caja dd { margin: 0; }
+.pr-mas-accion { grid-column: 1 / -1; text-align: right; }
+.mp-mas { grid-column: 1 / -1; background: #f0f7f2; }
 
 @media (max-width: 992px) {
     .pn-resumen { grid-template-columns: 1fr; }
+    .pr-mas-caja { grid-template-columns: 1fr 1fr; }
 }
 
 /* =========================================================

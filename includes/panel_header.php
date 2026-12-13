@@ -52,7 +52,7 @@ $clasesAccesibilidad = ($_SESSION['accesibilidad']['grande'] ? ' acc-grande' : '
     <!-- Bootstrap OFFLINE -->
 
     <!-- archivo de estilos -->
-    <link href="../css/estilos.css" rel="stylesheet">
+    <link href="../css/estilos.css?v=<?= filemtime(__DIR__ . '/../css/estilos.css') ?>" rel="stylesheet">
     <link href="../css/acerca.css" rel="stylesheet">
     <!-- Íconos -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -77,9 +77,6 @@ $clasesAccesibilidad = ($_SESSION['accesibilidad']['grande'] ? ' acc-grande' : '
 
     <!-- Menú lateral -->
     <nav class="panel-sidebar p-3">
-        <?php if ($rol !== 'Lector'): ?>
-            <a href="panel.php" class="menu-item <?= activo('panel', $seccion) ?>"><i class="bi bi-grid"></i> Panel principal</a>
-        <?php endif; ?>
 
         <!-- El lector va al catálogo privado; el personal a ejemplares -->
         <a href="<?= $rol === 'Lector' ? 'catalogo_privado.php' : 'ejemplares.php' ?>" class="menu-item <?= activo('catalogo', $seccion) ?>"><i class="bi bi-book"></i> Catálogo</a>

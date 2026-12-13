@@ -13,7 +13,9 @@ $esLector = ($_SESSION['rol'] === 'Lector');
 $id       = (int) $_SESSION['id'];
 
 $sql = $esLector
-    ? "SELECT Nombres, Apellido_Paterno, Apellido_Materno, Nombre_Usuario, Correo, Telefono, Estado FROM lector WHERE Id_Lector = ?"
+    ? "SELECT Nombres, Apellido_Paterno, Apellido_Materno, Nombre_Usuario, Correo, Telefono, Estado,
+              Fecha_Nacimiento, Fecha_Registro, Municipio, Colonia, CP
+       FROM lector WHERE Id_Lector = ?"
     : "SELECT Nombres, Apellido_Paterno, Apellido_Materno, Nombre_Usuario, Correo, Telefono, Estado FROM bibliotecario WHERE Id_Bibliotecario = ?";
 $stmt = mysqli_prepare($conexion, $sql);
 mysqli_stmt_bind_param($stmt, "i", $id);
@@ -29,6 +31,13 @@ if ($esLector) {
         'Correo electrónico' => $cuenta['Correo'],
         'Usuario'            => $cuenta['Nombre_Usuario'],
         'Teléfono'           => $cuenta['Telefono'],
+        'Fecha de nacimiento' => $cuenta['Fecha_Nacimiento'] ? date('d/m/Y', strtotime($cuenta['Fecha_Nacimiento'])) : '',
+        'Lector desde'        => date('d/m/Y', strtotime($cuenta['Fecha_Registro'])),
+    ];
+    $domicilio = [
+        'Municipio'     => $cuenta['Municipio'],
+        'Colonia'       => $cuenta['Colonia'],
+        'Código postal' => $cuenta['CP'],
     ];
 } else {
     $tipoCuenta = ($_SESSION['rol'] === 'Administrador') ? 'Administrador' : 'Bibliotecario';
@@ -56,7 +65,7 @@ $titulo  = 'Mi perfil';
 $seccion = 'perfil';
 include __DIR__ . '/../includes/panel_header.php';
 ?>
-<link href="../css/gestion.css" rel="stylesheet">
+<link href="../css/gestion.css?v=<?= filemtime(__DIR__ . '/../css/gestion.css') ?>" rel="stylesheet">
 
 <div class="gs">
     <h1 class="gs-titulo">Mi perfil</h1>
@@ -83,6 +92,18 @@ include __DIR__ . '/../includes/panel_header.php';
                         </div>
                     <?php endforeach; ?>
                 </dl>
+
+                <?php if ($esLector): ?>
+                    <h3 class="gs-seccion mt-2">Mi domicilio</h3>
+                    <dl class="pf-datos pf-datos-2">
+                        <?php foreach ($domicilio as $etiqueta => $valor): ?>
+                            <div>
+                                <dt><?= $etiqueta ?></dt>
+                                <dd><?= ($valor === null || $valor === '') ? '—' : e($valor) ?></dd>
+                            </div>
+                        <?php endforeach; ?>
+                    </dl>
+                <?php endif; ?>
             </div>
 
             <?php if (!$esLector): ?>
