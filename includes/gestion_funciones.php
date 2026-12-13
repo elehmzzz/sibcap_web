@@ -185,6 +185,7 @@ function paginacion($pag) {
         echo '</div>';
     }
     echo '</nav>';
+}
 // Respuesta secreta: sin espacios de más y en minúsculas, para que "Huejutla " y "huejutla" sean iguales
 function normalizar_respuesta($texto) {
     $texto = preg_replace('/\s+/u', ' ', trim((string) $texto));
