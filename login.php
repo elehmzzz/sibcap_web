@@ -1,5 +1,12 @@
 <?php
 session_start();
+
+// Si ya inició sesión, no tiene caso volver a mostrar el login
+if (isset($_SESSION['rol'])) {
+    header('Location: ./privado/panel.php');
+    exit;
+}
+
 require_once __DIR__ . '/includes/verificar_clave_lector.php';
 
 require_once 'config2/conexion.php';

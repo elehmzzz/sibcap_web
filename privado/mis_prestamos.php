@@ -26,7 +26,8 @@ mysqli_stmt_execute($stmt);
 $conteo = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
 // Todos sus préstamos, los activos primero
-$stmt = mysqli_prepare($conexion, "SELECT Id_Prestamo, Titulo, Autor, Id_Estatus, Vencido, Multa,
+$stmt = mysqli_prepare($conexion, "SELECT Id_Prestamo, Titulo, Autor, ISBN, Folio, Id_Estatus, Vencido, Multa,
+                                          Fecha_Prestamo, Fecha_Devolucion, Fecha_Entrega,
                                           DATEDIFF(Fecha_Devolucion, CURDATE()) AS Dias
                                    FROM vista_prestamos WHERE Id_Lector = ?
                                    ORDER BY Id_Estatus = 1 DESC, Fecha_Prestamo DESC");
@@ -38,7 +39,7 @@ $titulo  = 'Mis préstamos';
 $seccion = 'mis_prestamos';
 include __DIR__ . '/../includes/panel_header.php';
 ?>
-<link href="../css/gestion.css" rel="stylesheet">
+<link href="../css/gestion.css?v=<?= filemtime(__DIR__ . '/../css/gestion.css') ?>" rel="stylesheet">
 
 <div class="gs">
     <h1 class="gs-titulo">Mis préstamos</h1>
@@ -75,6 +76,7 @@ include __DIR__ . '/../includes/panel_header.php';
         } else {
             $textoEstado = 'Multa pagada';
         }
+        $idDetalle = 'detalle' . $p['Id_Prestamo'];
         ?>
         <div class="mp-fila">
             <div>
@@ -83,9 +85,21 @@ include __DIR__ . '/../includes/panel_header.php';
             </div>
             <span class="fw-bold <?= $rojo ? 'pr-rojo' : 'pr-verde' ?>"><?= $textoEstado ?></span>
             <b>$<?= number_format($p['Multa'], 2) ?> MXN</b>
-            <a href="mi_prestamo.php?id=<?= $p['Id_Prestamo'] ?>" class="gs-btn">Ver detalles</a>
+            <button type="button" class="gs-btn" data-abrir="<?= $idDetalle ?>" aria-controls="<?= $idDetalle ?>" aria-expanded="false">Ver más</button>
+
+            <dl id="<?= $idDetalle ?>" class="pr-mas-caja mp-mas" hidden>
+                <div><dt>Código de préstamo</dt><dd><?= codigo_prestamo($p['Id_Prestamo']) ?></dd></div>
+                <div><dt>ISBN</dt><dd><?= e($p['ISBN']) ?></dd></div>
+                <div><dt>Ejemplar</dt><dd><?= e($p['Folio']) ?></dd></div>
+                <div><dt>Fecha de préstamo</dt><dd><?= date('d/m/Y', strtotime($p['Fecha_Prestamo'])) ?></dd></div>
+                <div><dt>Fecha límite de devolución</dt><dd><?= date('d/m/Y', strtotime($p['Fecha_Devolucion'])) ?></dd></div>
+                <?php if ($estatus !== 1): ?>
+                    <div><dt>Fecha de entrega</dt><dd><?= date('d/m/Y', strtotime($p['Fecha_Entrega'])) ?></dd></div>
+                <?php endif; ?>
+            </dl>
         </div>
     <?php endwhile; ?>
 </div>
 
+<script src="../js/gestion.js?v=<?= filemtime(__DIR__ . '/../js/gestion.js') ?>"></script>
 <?php include __DIR__ . '/../includes/panel_footer.php'; ?>

@@ -23,28 +23,43 @@ $conteo = mysqli_fetch_assoc(mysqli_query($conexion, "SELECT COUNT(*) AS registr
 // Filtros
 $buscar = mb_substr(trim($_GET['buscar'] ?? ''), 0, 100);   // máximo 100 caracteres
 $estado = $_GET['estado'] ?? 'todos';
-if ($estado !== 'vigente' && $estado !== 'vencido') {
+if ($estado !== 'vigente' && $estado !== 'vencido' && $estado !== 'multa') {
     $estado = 'todos';
 }
 
-// Filtro por fecha: de préstamo o límite, entre Desde y Hasta (formato AAAA-MM-DD)
+// Filtro por fecha: cuándo se prestó o cuándo se debe devolver, del día ... al día ... (AAAA-MM-DD)
 $tipoFecha    = ($_GET['tipo_fecha'] ?? '') === 'limite' ? 'limite' : 'prestamo';
 $columnaFecha = ($tipoFecha === 'limite') ? 'Fecha_Devolucion' : 'Fecha_Prestamo';
 $desde = $_GET['desde'] ?? '';
 $hasta = $_GET['hasta'] ?? '';
 $errorFecha = '';
 if ($desde !== '' && !fecha_valida($desde)) {
-    $errorFecha = 'La fecha "Desde" no es válida.';
+    $errorFecha = 'La fecha "Del día" no es válida.';
     $desde = '';
 }
 if ($hasta !== '' && !fecha_valida($hasta)) {
-    $errorFecha = 'La fecha "Hasta" no es válida.';
+    $errorFecha = 'La fecha "Al día" no es válida.';
     $hasta = '';
 }
 if ($desde !== '' && $hasta !== '' && $desde > $hasta) {
-    $errorFecha = 'La fecha "Desde" no puede ser después de la fecha "Hasta". Se muestran todos los préstamos.';
+    $errorFecha = 'La fecha "Del día" no puede ser después de la fecha "Al día". Se muestran todos los préstamos.';
     $desde = '';
     $hasta = '';
+}
+
+// Frase que explica qué fechas se están mostrando
+$fraseFechas = '';
+if ($desde !== '' || $hasta !== '') {
+    if ($desde === $hasta) {
+        $rango = 'el ' . date('d/m/Y', strtotime($desde));
+    } elseif ($desde !== '' && $hasta !== '') {
+        $rango = 'del ' . date('d/m/Y', strtotime($desde)) . ' al ' . date('d/m/Y', strtotime($hasta));
+    } elseif ($desde !== '') {
+        $rango = 'desde el ' . date('d/m/Y', strtotime($desde));
+    } else {
+        $rango = 'hasta el ' . date('d/m/Y', strtotime($hasta));
+    }
+    $fraseFechas = 'Mostrando préstamos ' . ($tipoFecha === 'limite' ? 'que se deben devolver ' : 'hechos ') . $rango . '.';
 }
 
 $hayBusqueda  = ($buscar !== '') ? 1 : 0;
@@ -52,20 +67,24 @@ $patron       = "%$buscar%";
 $idBuscado    = (int) preg_replace('/[^0-9]/', '', $buscar);   // "P003" o "3" -> 3
 $soloVigentes = ($estado === 'vigente') ? 1 : 0;
 $soloVencidos = ($estado === 'vencido') ? 1 : 0;
+$soloMultas   = ($estado === 'multa') ? 1 : 0;
 $hayDesde     = ($desde !== '') ? 1 : 0;
 $hayHasta     = ($hasta !== '') ? 1 : 0;
 
-$sql = "SELECT Id_Prestamo, Titulo, Lector, Fecha_Prestamo, Fecha_Devolucion, Id_Estatus, Vencido
+$sql = "SELECT Id_Prestamo, Titulo, Autor, ISBN, Folio, Lector, Telefono_Lector, Bibliotecario,
+               Fecha_Prestamo, Fecha_Devolucion, Fecha_Entrega, Id_Estatus, Vencido, Multa,
+               DATEDIFF(Fecha_Devolucion, CURDATE()) AS Dias
         FROM vista_prestamos
         WHERE (? = 0 OR Lector LIKE ? OR Titulo LIKE ? OR Id_Prestamo = ?)
           AND (? = 0 OR (Id_Estatus = 1 AND Vencido = 0))
           AND (? = 0 OR (Id_Estatus = 1 AND Vencido = 1))
+          AND (? = 0 OR Id_Estatus = 3)
           AND (? = 0 OR $columnaFecha >= ?)
           AND (? = 0 OR $columnaFecha <= ?)
         ORDER BY Id_Prestamo";
 $stmt = mysqli_prepare($conexion, $sql);
-mysqli_stmt_bind_param($stmt, "issiiiisis", $hayBusqueda, $patron, $patron, $idBuscado, $soloVigentes, $soloVencidos,
-                       $hayDesde, $desde, $hayHasta, $hasta);
+mysqli_stmt_bind_param($stmt, "issiiiiisis", $hayBusqueda, $patron, $patron, $idBuscado, $soloVigentes, $soloVencidos,
+                       $soloMultas, $hayDesde, $desde, $hayHasta, $hasta);
 mysqli_stmt_execute($stmt);
 $prestamos = mysqli_stmt_get_result($stmt);
 $pag  = paginar($prestamos);   // muestra 10 por página (?pagina=N)
@@ -103,32 +122,41 @@ include __DIR__ . '/../includes/panel_header.php';
                         <option value="todos">Todos los préstamos</option>
                         <option value="vigente" <?= $estado === 'vigente' ? 'selected' : '' ?>>Vigente</option>
                         <option value="vencido" <?= $estado === 'vencido' ? 'selected' : '' ?>>Vencido</option>
+                        <option value="multa" <?= $estado === 'multa' ? 'selected' : '' ?>>Con multa pendiente</option>
                     </select>
                 </div>
             </div>
-            <div class="pr-filtros pr-fechas">
-                <div>
-                    <label for="tipo_fecha" class="gs-etiqueta">Filtrar por</label>
-                    <select name="tipo_fecha" id="tipo_fecha" class="pr-campo">
-                        <option value="prestamo">Fecha de préstamo</option>
-                        <option value="limite" <?= $tipoFecha === 'limite' ? 'selected' : '' ?>>Fecha límite</option>
-                    </select>
+            <fieldset class="pr-periodo">
+                <legend class="gs-etiqueta">¿Qué fecha quieres revisar?</legend>
+                <div class="pr-periodo-tipo">
+                    <label><input type="radio" name="tipo_fecha" value="prestamo" <?= $tipoFecha === 'prestamo' ? 'checked' : '' ?>> Cuándo se prestó</label>
+                    <label><input type="radio" name="tipo_fecha" value="limite" <?= $tipoFecha === 'limite' ? 'checked' : '' ?>> Cuándo se debe devolver</label>
                 </div>
-                <div>
-                    <label for="desde" class="gs-etiqueta">Desde</label>
-                    <input type="date" name="desde" id="desde" class="pr-campo" min="2000-01-01" max="2100-12-31" value="<?= $desde ?>"
-                           data-menor-igual="hasta" data-msg-menor="Debe ser antes o igual que la fecha Hasta.">
+                <div class="pr-atajos">
+                    <button type="button" class="gs-btn gs-btn-borde" data-rango="hoy" data-desde="desde" data-hasta="hasta">Hoy</button>
+                    <button type="button" class="gs-btn gs-btn-borde" data-rango="semana" data-desde="desde" data-hasta="hasta">Esta semana</button>
+                    <button type="button" class="gs-btn gs-btn-borde" data-rango="mes" data-desde="desde" data-hasta="hasta">Este mes</button>
                 </div>
-                <div>
-                    <label for="hasta" class="gs-etiqueta">Hasta</label>
-                    <input type="date" name="hasta" id="hasta" class="pr-campo" min="2000-01-01" max="2100-12-31" value="<?= $hasta ?>">
+                <div class="pr-periodo-fila">
+                    <div>
+                        <label for="desde" class="gs-etiqueta">Del día</label>
+                        <input type="date" name="desde" id="desde" class="pr-campo" min="2000-01-01" max="2100-12-31" value="<?= $desde ?>"
+                               data-menor-igual="hasta" data-msg-menor="Debe ser antes o igual que la fecha &quot;Al día&quot;.">
+                    </div>
+                    <div>
+                        <label for="hasta" class="gs-etiqueta">Al día</label>
+                        <input type="date" name="hasta" id="hasta" class="pr-campo" min="2000-01-01" max="2100-12-31" value="<?= $hasta ?>">
+                    </div>
+                    <button type="submit" class="gs-btn">Filtrar</button>
+                    <a href="prestamos.php" class="gs-btn gs-btn-borde">Limpiar todo</a>
                 </div>
-                <button type="submit" class="gs-btn">Filtrar</button>
-                <a href="prestamos.php" class="gs-btn gs-btn-borde">Limpiar</a>
-            </div>
+            </fieldset>
         </form>
 
         <div id="resultados">
+        <?php if ($fraseFechas): ?>
+            <p class="pr-frase-fechas"><i class="bi bi-calendar-check"></i> <?= $fraseFechas ?></p>
+        <?php endif; ?>
         <div class="pr-tabla">
             <table>
                 <thead>
@@ -161,6 +189,17 @@ include __DIR__ . '/../includes/panel_header.php';
                             } else {
                                 $textoEstado = 'Multa pagada';
                             }
+
+                            // Plazo: días que faltan, días de retraso o cuándo lo entregó
+                            $dias = (int) $p['Dias'];
+                            if ((int) $p['Id_Estatus'] !== 1) {
+                                $plazo = 'Entregado el ' . date('d/m/Y', strtotime($p['Fecha_Entrega']));
+                            } elseif ($dias < 0) {
+                                $plazo = abs($dias) . ' días de retraso';
+                            } else {
+                                $plazo = ($dias === 0) ? 'Vence hoy' : $dias . ' días restantes';
+                            }
+                            $idFila = 'detalle' . $p['Id_Prestamo'];
                             ?>
                             <tr>
                                 <td><?= codigo_prestamo($p['Id_Prestamo']) ?></td>
@@ -169,7 +208,23 @@ include __DIR__ . '/../includes/panel_header.php';
                                 <td><?= date('d/m/Y', strtotime($p['Fecha_Prestamo'])) ?></td>
                                 <td><?= date('d/m/Y', strtotime($p['Fecha_Devolucion'])) ?></td>
                                 <td class="<?= $rojo ? 'pr-rojo' : '' ?>"><?= $textoEstado ?></td>
-                                <td><a href="prestamo_detalle.php?id=<?= $p['Id_Prestamo'] ?>" class="pr-btn-detalle">Ver detalles</a></td>
+                                <td><button type="button" class="pr-btn-detalle" data-abrir="<?= $idFila ?>" aria-controls="<?= $idFila ?>" aria-expanded="false">Ver más</button></td>
+                            </tr>
+                            <tr id="<?= $idFila ?>" class="pr-mas" hidden>
+                                <td colspan="7">
+                                    <dl class="pr-mas-caja">
+                                        <div><dt>Autor</dt><dd><?= e($p['Autor']) ?></dd></div>
+                                        <div><dt>ISBN</dt><dd><?= e($p['ISBN']) ?></dd></div>
+                                        <div><dt>Ejemplar</dt><dd><?= e($p['Folio']) ?></dd></div>
+                                        <div><dt>Plazo</dt><dd class="<?= $dias < 0 && (int) $p['Id_Estatus'] === 1 ? 'pr-rojo' : '' ?>"><?= $plazo ?></dd></div>
+                                        <div><dt>Lo atendió</dt><dd><?= e($p['Bibliotecario']) ?></dd></div>
+                                        <div><dt>Teléfono del lector</dt><dd><?= $p['Telefono_Lector'] ? e($p['Telefono_Lector']) : '—' ?></dd></div>
+                                        <div><dt>Multa</dt><dd class="<?= $p['Multa'] > 0 ? 'pr-rojo' : '' ?>">$<?= number_format($p['Multa'], 2) ?> MXN</dd></div>
+                                        <div class="pr-mas-accion">
+                                            <a href="prestamo_detalle.php?id=<?= $p['Id_Prestamo'] ?>" class="gs-btn">Abrir préstamo (devolución y pagos) <i class="bi bi-chevron-right"></i></a>
+                                        </div>
+                                    </dl>
+                                </td>
                             </tr>
                         <?php endwhile; ?>
                     <?php else: ?>

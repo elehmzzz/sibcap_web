@@ -191,3 +191,4 @@ function normalizar_respuesta($texto) {
     $texto = preg_replace('/\s+/u', ' ', trim((string) $texto));
     return mb_strtolower($texto, 'UTF-8');
 }
+

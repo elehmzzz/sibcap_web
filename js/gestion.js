@@ -529,9 +529,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 espera = setTimeout(filtrar, 350);
             }
         });
-        // Desplegables y fechas: al momento
+        // Desplegables, opciones y fechas: al momento
         form.addEventListener('change', function (e) {
-            if (e.target.tagName === 'SELECT' || e.target.type === 'date') {
+            if (e.target.tagName === 'SELECT' || e.target.type === 'date' || e.target.type === 'radio') {
                 if (e.target.dataset.buscar && e.target.value === '') return;
                 filtrar();
             }
@@ -549,6 +549,43 @@ document.addEventListener('DOMContentLoaded', function () {
             e.preventDefault();
             cargar(enlace.href);
             if (destino.getBoundingClientRect().top < 0) destino.scrollIntoView({ behavior: 'smooth' });
+        });
+    });
+
+    // ---------- 10) Filas que se abren para ver más detalles ----------
+    // Uso: <button data-abrir="idFila" aria-expanded="false">Ver más</button> y <tr id="idFila" hidden>
+    // Se escucha en todo el documento para que siga funcionando después del filtro en vivo
+    document.addEventListener('click', function (e) {
+        var boton = e.target.closest('[data-abrir]');
+        if (!boton) return;
+        var fila = document.getElementById(boton.dataset.abrir);
+        fila.hidden = !fila.hidden;
+        boton.setAttribute('aria-expanded', String(!fila.hidden));
+        boton.textContent = fila.hidden ? 'Ver más' : 'Ver menos';
+    });
+
+    // ---------- 11) Atajos de fechas: llenan "Del día" y "Al día" ----------
+    // Uso: <button type="button" data-rango="hoy|semana|mes" data-desde="idDesde" data-hasta="idHasta">
+    function textoFecha(f) {
+        return f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0');
+    }
+    document.querySelectorAll('[data-rango]').forEach(function (boton) {
+        boton.addEventListener('click', function () {
+            var desde = document.getElementById(boton.dataset.desde);
+            var hasta = document.getElementById(boton.dataset.hasta);
+            var hoy = new Date();
+            var inicio = hoy;
+            var fin = hoy;
+            if (boton.dataset.rango === 'semana') {             // de lunes a domingo
+                inicio = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - (hoy.getDay() + 6) % 7);
+                fin = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + 6);
+            } else if (boton.dataset.rango === 'mes') {         // del día 1 al último del mes
+                inicio = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+                fin = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0);
+            }
+            desde.value = textoFecha(inicio);
+            hasta.value = textoFecha(fin);
+            hasta.dispatchEvent(new Event('change', { bubbles: true }));   // el filtro en vivo actualiza la lista
         });
     });
 });

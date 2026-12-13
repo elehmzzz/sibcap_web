@@ -1,6 +1,12 @@
 <?php
 session_start();
 
+// Si ya inició sesión, no necesita registrarse
+if (isset($_SESSION['rol'])) {
+    header('Location: ./privado/panel.php');
+    exit;
+}
+
 require_once __DIR__ . '/config2/conexion.php';
 
 $error = '';

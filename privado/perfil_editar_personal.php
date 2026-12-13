@@ -128,7 +128,7 @@ $titulo  = 'Editar información personal';
 $seccion = 'perfil';
 include __DIR__ . '/../includes/panel_header.php';
 ?>
-<link href="../css/gestion.css" rel="stylesheet">
+<link href="../css/gestion.css?v=<?= filemtime(__DIR__ . '/../css/gestion.css') ?>" rel="stylesheet">
 
 <div class="gs">
     <h1 class="gs-titulo mb-3">Editar información personal</h1>
@@ -220,5 +220,5 @@ include __DIR__ . '/../includes/panel_header.php';
         this.value = this.value.replace(/\D/g, '');
     });
 </script>
-<script src="../js/gestion.js"></script>
+<script src="../js/gestion.js?v=<?= filemtime(__DIR__ . '/../js/gestion.js') ?>"></script>
 <?php include __DIR__ . '/../includes/panel_footer.php'; ?>
