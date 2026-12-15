@@ -1,0 +1,11 @@
+/* Temas de Acerca de en la navegación superior. */
+.menu-acerca { position: relative; padding: .5rem 0; }
+.menu-acerca > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: .4rem; font-weight: 600; }
+.menu-acerca > summary::-webkit-details-marker { display: none; }
+.menu-acerca > summary::after { content: ''; border-top: 5px solid currentColor; border-left: 5px solid transparent; border-right: 5px solid transparent; }
+.menu-acerca-lista { position: absolute; top: 100%; left: 0; z-index: 1050; width: 310px; max-width: calc(100vw - 48px); margin: 0; padding: .5rem 0; list-style: none; background: #fff; border: 1px solid #d5dfd7; border-radius: 6px; box-shadow: 0 6px 16px #0002; }
+.menu-acerca-lista a { display: block; padding: .6rem 1.2rem; color: #203b3a; text-decoration: none; font-size: 1.05rem; line-height: 1.4; }
+.menu-acerca-lista a:hover, .menu-acerca-lista a:focus-visible { background: #e5ebe5; color: #174a4d; }
+.menu-acerca-lista a[aria-current="page"] { color: #205d61; font-weight: 700; background: #edf3ee; }
+.menu-acerca > summary:focus-visible { outline: 2px solid white; outline-offset: 5px; }
+@media (max-width: 767px) { .menu-acerca-lista { position: static; width: 100%; margin-top: 10px; box-shadow: none; } }

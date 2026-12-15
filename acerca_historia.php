@@ -15,7 +15,7 @@ session_start();
 
     <!-- Nuestros estilos -->
     <link href="css/estilos.css" rel="stylesheet">
-    <link href="css/acerca.css" rel="stylesheet">
+    <link href="css/acerca.css?v=<?= filemtime(__DIR__ . '/css/acerca.css') ?>" rel="stylesheet">
 </head>
 <body>
 
@@ -24,24 +24,15 @@ session_start();
 
     <!-- PRESENTACIÓN -->
     <section class="seccion-clara py-5">
-        <div class="container contenedor-angosto d-flex flex-wrap align-items-center gap-4">
-            <span class="que-es-icono">
-                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <div class="container contenedor-angosto acerca-presentacion">
+            <span class="acerca-presentacion-icono" aria-hidden="true">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#205D61" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
                 </svg>
             </span>
-            <div class="flex-grow-1">
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb mb-2">
-                        <li class="breadcrumb-item"><a href="index.php" class="texto-secundario">Inicio</a></li>
-                        <li class="breadcrumb-item"><a href="acerca_de.php" class="texto-secundario">Acerca de</a></li>
-                        <li class="breadcrumb-item active titulo fw-semibold" aria-current="page">Nuestra historia</li>
-                    </ol>
-                </nav>
+            <div class="acerca-presentacion-texto">
                 <h1 class="display-5 fw-bold titulo mb-2">Nuestra historia</h1>
-                <p class="fs-5 texto-secundario mb-0">
-                    Cómo pasamos de anotar los préstamos en un cuaderno a un sistema digital.
-                </p>
+                <p class="fs-5 texto-secundario mb-0">Cómo pasamos de anotar los préstamos en un cuaderno a un sistema digital.</p>
             </div>
         </div>
     </section>
@@ -90,8 +81,6 @@ session_start();
 
             </div>
 
-            <!-- REGRESAR -->
-            <a href="acerca_de.php" class="btn boton-borde fw-semibold">&larr; Volver a Acerca de</a>
 
         </div>
     </main>

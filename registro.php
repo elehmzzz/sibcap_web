@@ -2,6 +2,13 @@
 session_start();
 
 require_once __DIR__ . '/config2/conexion.php';
+require_once __DIR__ . '/includes/gestion_funciones.php';
+
+// Usar el mismo catálogo y normalización que la recuperación existente.
+$preguntas = $conexion->query(
+    'SELECT Id_Pregunta, Pregunta FROM pregunta_recuperacion WHERE Activa = 1 ORDER BY Id_Pregunta'
+)->fetch_all(MYSQLI_ASSOC);
+$idsPreguntas = array_map('intval', array_column($preguntas, 'Id_Pregunta'));
 
 $error = '';
 
@@ -23,6 +30,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nombre_usuario   = trim($_POST['nombre_usuario'] ?? '');
     $contrasena       = $_POST['contrasena'] ?? '';
     $confirmar        = $_POST['confirmar'] ?? '';
+
+    $id_pregunta = (int) ($_POST['id_pregunta'] ?? 0);
+    $respuesta_recuperacion = normalizar_respuesta(
+        is_string($_POST['respuesta_recuperacion'] ?? null) ? $_POST['respuesta_recuperacion'] : ''
+    );
 
     // Los opcionales vacíos se guardan como NULL
     $apellido_materno = ($apellido_materno === '') ? null : $apellido_materno;
@@ -47,6 +59,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'La contraseña debe tener de 8 a 72 caracteres, con al menos una letra y un número.';
     } elseif ($contrasena !== $confirmar) {
         $error = 'Las contraseñas no coinciden.';
+    }
+
+    // Validar la pregunta en el servidor, aunque se altere el formulario.
+    if ($error === '' && !in_array($id_pregunta, $idsPreguntas, true)) {
+        $error = 'Selecciona una pregunta de recuperación válida.';
+    }
+    if ($error === '' && (mb_strlen($respuesta_recuperacion, 'UTF-8') < 2
+        || mb_strlen($respuesta_recuperacion, 'UTF-8') > 100
+        || strlen($respuesta_recuperacion) > 72)) {
+        $error = 'La respuesta debe tener de 2 a 100 caracteres y no superar 72 bytes.';
     }
 
     // 3) Revisar que el usuario no exista (ni en lector ni en bibliotecario)
@@ -98,15 +120,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($error === '') {
         // Hashear la contraseña ANTES de guardarla
         $hash = password_hash($contrasena, PASSWORD_DEFAULT);
+        $hashRespuesta = password_hash($respuesta_recuperacion, PASSWORD_DEFAULT);
 
         $sql = "INSERT INTO lector
                     (Nombres, Apellido_Paterno, Apellido_Materno, Telefono, Municipio, Colonia, CP,
-                     Fecha_Nacimiento, Correo, Nombre_Usuario, Contrasenia, Estado, Fecha_Registro)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'activo', NOW())";
+                     Fecha_Nacimiento, Correo, Nombre_Usuario, Contrasenia, Id_Pregunta, Respuesta_Recuperacion_Hash, Estado, Fecha_Registro)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'activo', NOW())";
         $stmt = $conexion->prepare($sql);
-        $stmt->bind_param('sssssssssss',
+        $stmt->bind_param('sssssssssssis',
             $nombres, $apellido_paterno, $apellido_materno, $telefono, $municipio, $colonia, $cp,
-            $fecha_nacimiento, $correo, $nombre_usuario, $hash);
+            $fecha_nacimiento, $correo, $nombre_usuario, $hash, $id_pregunta, $hashRespuesta);
         $stmt->execute();
         $stmt->close();
 
@@ -258,6 +281,41 @@ sort($municipios);
                     </div>
                 </div>
 
+                <!-- Recuperación: se configura al crear la cuenta -->
+                <p class="registro-seccion">Recuperación de cuenta</p>
+                <div class="registro-grupo mb-4">
+                    <p class="form-text">Elige una pregunta y recuerda tu respuesta. Te permitirá recuperar el acceso si olvidas tu contraseña.</p>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="id_pregunta" class="form-label registro-label">Pregunta de recuperación</label>
+                            <select name="id_pregunta" id="id_pregunta" class="form-select campo-login" required>
+                                <option value="">Selecciona una pregunta</option>
+                                <?php foreach ($preguntas as $pregunta): ?>
+                                    <option value="<?= (int) $pregunta['Id_Pregunta'] ?>"
+                                        <?= (int) ($_POST['id_pregunta'] ?? 0) === (int) $pregunta['Id_Pregunta'] ? 'selected' : '' ?>>
+                                        <?= e($pregunta['Pregunta']) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="respuesta_recuperacion" class="form-label registro-label">Respuesta</label>
+                            <div class="input-group">
+                                <input type="password" name="respuesta_recuperacion" id="respuesta_recuperacion"
+                                       class="form-control campo-login" minlength="2" maxlength="100" required
+                                       autocomplete="off" aria-describedby="ayuda-respuesta">
+                                <button class="btn btn-outline-secondary btn-ver" type="button"
+                                        data-campo="respuesta_recuperacion" data-etiqueta="respuesta"
+                                        aria-controls="respuesta_recuperacion" aria-pressed="false"
+                                        aria-label="Mostrar respuesta">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div id="ayuda-respuesta" class="form-text">Escribe una respuesta breve que puedas recordar.</div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="text-center">
                     <button type="submit" class="btn boton-verde px-5">Crear cuenta</button>
                     <p class="mt-3 mb-0">
@@ -285,7 +343,9 @@ sort($municipios);
 
                 campo.type = oculta ? 'text' : 'password';
                 icono.className = oculta ? 'bi bi-eye-slash' : 'bi bi-eye';
-                boton.setAttribute('aria-label', oculta ? 'Ocultar contraseña' : 'Mostrar contraseña');
+                const etiqueta = boton.dataset.etiqueta || 'contraseña';
+                boton.setAttribute('aria-label', (oculta ? 'Ocultar ' : 'Mostrar ') + etiqueta);
+                boton.setAttribute('aria-pressed', String(oculta));
             });
         });
 

@@ -36,7 +36,7 @@ $estados = [
 
     <!-- Nuestros estilos -->
     <link href="css/estilos.css" rel="stylesheet">
-    <link href="css/acerca.css" rel="stylesheet">
+    <link href="css/acerca.css?v=<?= filemtime(__DIR__ . '/css/acerca.css') ?>" rel="stylesheet">
 </head>
 <body>
 
@@ -45,16 +45,14 @@ $estados = [
 
     <!-- Encabezado de la subpágina -->
     <section class="seccion-clara py-5">
-        <div class="container contenedor-angosto">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="index.php">Inicio</a></li>
-                    <li class="breadcrumb-item"><a href="acerca_de.php">Acerca de</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">¿Cómo funciona?</li>
-                </ol>
-            </nav>
-            <h1 class="titulo-subpagina">¿Cómo funciona?</h1>
-            <p class="intro-subpagina">Los pasos para pedir un libro y devolverlo a tiempo.</p>
+        <div class="container contenedor-angosto acerca-presentacion">
+            <span class="acerca-presentacion-icono" aria-hidden="true">
+                <img src="img/iconos/como_funciona.svg" alt="" width="48" height="48">
+            </span>
+            <div class="acerca-presentacion-texto">
+                <h1 class="display-5 fw-bold titulo mb-2">¿Cómo funciona?</h1>
+                <p class="fs-5 texto-secundario mb-0">Los pasos para pedir un libro y devolverlo a tiempo.</p>
+            </div>
         </div>
     </section>
 
@@ -92,7 +90,6 @@ $estados = [
             </div>
         </section>
 
-        <a href="acerca_de.php" class="btn btn-volver-acerca">← Volver a Acerca de</a>
     </main>
 
     <!-- PIE DE PÁGINA -->

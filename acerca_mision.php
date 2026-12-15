@@ -29,7 +29,7 @@ $valores = [
 
     <!-- Nuestros estilos -->
     <link href="css/estilos.css" rel="stylesheet">
-    <link href="css/acerca.css" rel="stylesheet">
+    <link href="css/acerca.css?v=<?= filemtime(__DIR__ . '/css/acerca.css') ?>" rel="stylesheet">
 </head>
 <body>
 
@@ -38,16 +38,14 @@ $valores = [
 
     <!-- Encabezado de la subpágina -->
     <section class="seccion-clara py-5">
-        <div class="container contenedor-angosto">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="index.php">Inicio</a></li>
-                    <li class="breadcrumb-item"><a href="acerca_de.php">Acerca de</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Misión, visión y valores</li>
-                </ol>
-            </nav>
-            <h1 class="titulo-subpagina">Misión, visión y valores</h1>
-            <p class="intro-subpagina">Para qué existe la biblioteca, hacia dónde va y qué valores la guían.</p>
+        <div class="container contenedor-angosto acerca-presentacion">
+            <span class="acerca-presentacion-icono" aria-hidden="true">
+                <img src="img/iconos/mision.svg" alt="" width="48" height="48">
+            </span>
+            <div class="acerca-presentacion-texto">
+                <h1 class="display-5 fw-bold titulo mb-2">Misión, visión y valores</h1>
+                <p class="fs-5 texto-secundario mb-0">Para qué existe la biblioteca, hacia dónde va y qué valores la guían.</p>
+            </div>
         </div>
     </section>
 
@@ -96,7 +94,6 @@ $valores = [
             </div>
         </section>
 
-        <a href="acerca_de.php" class="btn btn-volver-acerca">← Volver a Acerca de</a>
     </main>
 
     <!-- PIE DE PÁGINA -->

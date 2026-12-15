@@ -36,18 +36,9 @@ if (!$cuenta) {
 
 $tienePregunta = $cuenta['Id_Pregunta'] !== null && $cuenta['Respuesta_Recuperacion_Hash'] !== null;
 
-// Preguntas disponibles, solo para quien todavía no tiene una
-$preguntas = [];
-if (!$tienePregunta) {
-    $preguntas = mysqli_fetch_all(
-        mysqli_query($conexion, "SELECT Id_Pregunta, Pregunta FROM pregunta_recuperacion WHERE Activa = 1 ORDER BY Id_Pregunta"),
-        MYSQLI_ASSOC
-    );
-}
-
 $errores     = [];      // un error por campo
 $metodo      = 'contrasena';
-$id_pregunta = 0;
+
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Sin pregunta guardada, la única forma de verificar es la contraseña actual
@@ -73,21 +64,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // 3) Si no tiene pregunta, la elige ahora
-    if (!$tienePregunta) {
-        $id_pregunta     = (int) ($_POST['id_pregunta'] ?? 0);
-        $respuesta_nueva = normalizar_respuesta($_POST['respuesta_nueva'] ?? '');
-        $idsValidos      = array_map('intval', array_column($preguntas, 'Id_Pregunta'));
-
-        if (!in_array($id_pregunta, $idsValidos, true)) {
-            $errores['id_pregunta'] = 'Elige una pregunta de la lista.';
-        }
-        $largo = mb_strlen($respuesta_nueva, 'UTF-8');
-        if ($largo < 2 || $largo > 100) {
-            $errores['respuesta_nueva'] = 'La respuesta debe tener de 2 a 100 caracteres.';
-        }
-    }
-
     // 4) Nueva contraseña (misma regla que el registro)
     if (!preg_match('/^(?=.*[A-Za-z])(?=.*[0-9]).{8,72}$/', $nueva)) {
         $errores['nueva'] = 'De 8 a 72 caracteres, con al menos una letra y un número.';
@@ -102,16 +78,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$errores) {
         $hash = password_hash($nueva, PASSWORD_DEFAULT);
 
-        if ($tienePregunta) {
-            $stmt = mysqli_prepare($conexion, "UPDATE $tabla SET Contrasenia = ? WHERE $campoId = ?");
-            mysqli_stmt_bind_param($stmt, "si", $hash, $id);
-        } else {
-            $hashRespuesta = password_hash($respuesta_nueva, PASSWORD_DEFAULT);
-            $stmt = mysqli_prepare($conexion, "UPDATE $tabla
-                                               SET Contrasenia = ?, Id_Pregunta = ?, Respuesta_Recuperacion_Hash = ?
-                                               WHERE $campoId = ?");
-            mysqli_stmt_bind_param($stmt, "sisi", $hash, $id_pregunta, $hashRespuesta, $id);
-        }
+        $stmt = mysqli_prepare($conexion, "UPDATE $tabla SET Contrasenia = ? WHERE $campoId = ?");
+        mysqli_stmt_bind_param($stmt, "si", $hash, $id);
         mysqli_stmt_execute($stmt);
 
         // Cierra las sesiones abiertas en la app móvil
@@ -203,37 +171,8 @@ include __DIR__ . '/../includes/panel_header.php';
             <?php endif; ?>
         </div>
 
-        <!-- 2. ELEGIR PREGUNTA (solo si todavía no tiene) -->
-        <?php if (!$tienePregunta): ?>
-            <p class="gs-etiqueta fw-bold mb-1">2. Elige tu pregunta secreta</p>
-            <p class="small text-muted mb-2">Te servirá para recuperar tu cuenta si algún día olvidas tu contraseña.</p>
-            <div class="gs-rejilla-2 mb-4">
-                <div>
-                    <label for="id_pregunta" class="gs-etiqueta">Pregunta</label>
-                    <select name="id_pregunta" id="id_pregunta" required
-                            class="gs-campo <?= claseError($errores, 'id_pregunta') ?>">
-                        <option value="">Selecciona una pregunta</option>
-                        <?php foreach ($preguntas as $p): ?>
-                            <option value="<?= (int) $p['Id_Pregunta'] ?>"
-                                <?= (int) $p['Id_Pregunta'] === $id_pregunta ? 'selected' : '' ?>>
-                                <?= e($p['Pregunta']) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                    <?= errorCampo($errores, 'id_pregunta') ?>
-                </div>
-                <div>
-                    <label for="respuesta_nueva" class="gs-etiqueta">Respuesta</label>
-                    <input type="text" name="respuesta_nueva" id="respuesta_nueva" maxlength="100" required
-                           autocomplete="off"
-                           class="gs-campo <?= claseError($errores, 'respuesta_nueva') ?>">
-                    <?= errorCampo($errores, 'respuesta_nueva') ?>
-                </div>
-            </div>
-        <?php endif; ?>
-
         <!-- NUEVA CONTRASEÑA -->
-        <p class="gs-etiqueta fw-bold mb-2"><?= $tienePregunta ? '2' : '3' ?>. Nueva contraseña</p>
+        <p class="gs-etiqueta fw-bold mb-2">2. Nueva contraseña</p>
         <div class="gs-rejilla-2 mb-2">
             <div>
                 <label for="nueva" class="gs-etiqueta">Nueva contraseña</label>
